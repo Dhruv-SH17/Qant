@@ -23,7 +23,7 @@ data:
 
 backtest:
   initial_cash: 10000
-  cash_buffer: 0.02 # weight of the total portfolio value kept in cash
+  cash_buffer: 0.02 # weight of the total portfolio value kept in cash 0.02 = 2% 
   costs:
     slippage: 0.0005 #0.05% of price per trade
     commission: 0.0 # dollars per trade (Alpaca's api has no commission on stock trades)

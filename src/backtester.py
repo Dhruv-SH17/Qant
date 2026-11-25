@@ -2,7 +2,7 @@ import logging
 from dataclasses import dataclass, asdict, fields
 import pandas as pd
 from market_data import MarketData
-
+import numpy as np
 
 logger = logging.getLogger(__name__)
 
@@ -85,8 +85,9 @@ def run_backtest(
         market: MarketData,
         initial_cash: float,
         costs: CostModel,
-        cash_buffer: float = 0.02
-) -> BacktestResult:
+        cash_buffer: float = 0.02,
+        whole_share_sizing: bool = False
+    ) -> BacktestResult:
     """Simulate trading the target weights on historical prices.
  
     weights: target weight per symbol for each decision date (dates x symbols). 
@@ -121,7 +122,7 @@ def run_backtest(
     for i, date in enumerate(dates):
         #first fill anything pending from yesterday's trades
         if pending is not None:
-            trades.extend(_execute(portfolio, pending, opens.iloc[i], date, costs))
+            trades.extend(_execute(portfolio, pending, opens.iloc[i], date, costs, whole_share_sizing))
             pending = None
 
         close_prices = closes.iloc[i]
@@ -132,7 +133,7 @@ def run_backtest(
         # store today's decision to execute tomorrow
         row = decisions.iloc[i]
         if row.notna().any():
-            pending = _target_shares(portfolio, row, close_prices, cash_buffer)
+            pending = _target_shares(portfolio, row, close_prices, cash_buffer, whole_share_sizing)
 
     if pending is not None:
         logger.info("Decision on the last date (%s) was not fulfilled because there is no next date.", dates[-1].date())
@@ -172,8 +173,9 @@ def _target_shares(
     portfolio: Portfolio,
     target_weights: pd.Series,
     close_prices: pd.Series,
-    cash_buffer: float
-) -> pd.Series:
+    cash_buffer: float,
+    whole_share_sizing: bool = False
+    ) -> pd.Series:
     """Convert target weights into share counts, sized at current day's close."""
 
     wanted = target_weights[target_weights > 0]
@@ -186,15 +188,23 @@ def _target_shares(
     # replaces all NaN values with existing number of shares for that symbol already held. 
     # so this system, instead of setting all NaN values to 0, it sets NaN values to be the same amount of shares already held
     # for that symbol. 
-    return (target_weights * investable / close_prices).fillna(portfolio.shares)
+    
+    target_shares = (target_weights * investable / close_prices).fillna(portfolio.shares)
+
+    if whole_share_sizing:
+        rounded = pd.Series(np.floor(target_shares.round(9)), index=target_shares.index)
+        return rounded
+    
+    return target_shares 
 
 def _execute(
     portfolio: Portfolio,
     target_shares: pd.Series,
     open_prices: pd.Series,
     date: pd.Timestamp,
-    costs: CostModel
-) -> list[Trade]:
+    costs: CostModel,
+    whole_share_sizing: bool = False
+    ) -> list[Trade]:
 
     changes = target_shares - portfolio.shares
 
@@ -211,6 +221,7 @@ def _execute(
 
     for symbol, qty, price in zip(sells.index, sells.to_numpy(), sell_prices.to_numpy()):
         trade = Trade(date, symbol, float(qty), float(price), costs.commission)
+        
         portfolio.apply_trade(trade)
         trades.append(trade)
 
@@ -218,22 +229,22 @@ def _execute(
     buys = changes[changes > 0]
     buy_prices = open_prices[buys.index] * (1 + costs.slippage)
     buy_cost = float((buys * buy_prices).sum())
-    budget = portfolio.cash - (costs.commission * len(buys))
+    budget = portfolio.cash - costs.commission * len(buys)
 
     if buy_cost > budget:
-
         if budget <= 0:
-            logger.warning("%s: no cash left to buy, skipping these trades.", {date.date()})
-
+            logger.warning("%s: no cash left to buy, skipping these trades.", date.date())
             return trades
-        #  shrink each weight by the same ratio to fit the buys in the budget
-        buys = buys * (budget/buy_cost)
-        
+        # Shrink every buy by the same ratio so the total fits the budget.
+        buys = buys * (budget / buy_cost)
+        if whole_share_sizing:
+            buys = pd.Series(np.floor(buys.round(9)), index=buys.index)
+            buys = buys[buys > 0]
+            buy_prices = buy_prices[buys.index]
 
     for symbol, qty, price in zip(buys.index, buys.to_numpy(), buy_prices.to_numpy()):
         trade = Trade(date, symbol, float(qty), float(price), costs.commission)
         portfolio.apply_trade(trade)
         trades.append(trade)
-
 
     return trades
