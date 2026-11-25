@@ -18,7 +18,7 @@ live results with the backtest.
 - [ ] Strategies: shared interface, buy-and-hold benchmark, trend, mean-reversion and momentum strategies
 - [x] Metrics: total return, CAGR, max drawdown, annualized volatility, Sharpe and Sortino ratios
 - [x] Indicators: SMA, daily and trailing returns, rolling volatility
-- [ ] Plots: equity curves vs. benchmark, drawdowns and a metrics table for any set of strategies, plus price charts with trade markers for debugging.
+- [x] Plots: equity curves vs. benchmark, drawdowns and a metrics table for any set of strategies, plus price charts with trade markers for debugging.
 - [ ] Backtester in C++: For heavy simulations across different strategies and time horizons
 - [ ] Evaluation: walk-forward testing, parameter sensitivity
 - [ ] Live bot: scheduled paper trading on Alpaca with risk limits and a kill switch
