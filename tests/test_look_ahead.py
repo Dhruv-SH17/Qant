@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from market_data import MarketData
-from strategies import buy_and_hold, moving_average_crossover
+from qant.market_data import MarketData
+from qant.strategies import buy_and_hold, moving_average_crossover
 
 SYMBOLS = ["AAA", "BBB", "CCC"]
 STRATEGIES = [moving_average_crossover.MovingAverageCrossover(), buy_and_hold.BuyAndHold()]

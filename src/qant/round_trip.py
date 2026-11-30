@@ -1,9 +1,10 @@
 from dataclasses import dataclass, asdict, fields
-from backtester import Trade
+from qant.backtester import Trade
 from datetime import date
 import pandas as pd
 from pandas import Timestamp
 from typing import Any
+
 
 @dataclass(frozen=True)
 class RoundTrip:

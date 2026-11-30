@@ -2,8 +2,8 @@ import math
 import pandas as pd
 import pytest
 
-from features import calculate_daily_returns
-from metrics import calculate_cagr
+from qant.features import calculate_daily_returns
+from qant.metrics import calculate_cagr
 
 
 def test_calculate_daily_returns_match_hand_calc():

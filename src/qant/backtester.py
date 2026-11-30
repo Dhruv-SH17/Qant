@@ -1,7 +1,7 @@
 import logging
 from dataclasses import dataclass, asdict, fields
 import pandas as pd
-from market_data import MarketData
+from qant.market_data import MarketData
 import numpy as np
 
 logger = logging.getLogger(__name__)

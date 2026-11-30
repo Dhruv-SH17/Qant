@@ -5,7 +5,7 @@ from matplotlib.ticker import PercentFormatter
 from matplotlib.dates import num2date
 import pandas as pd
 from typing import Any
-from metrics import calculate_drawdown_series, calculate_rolling_volatility, summarize_metrics
+from qant.metrics import calculate_drawdown_series, calculate_rolling_volatility, summarize_metrics
 import mplcursors
 
 

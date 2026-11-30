@@ -1,5 +1,5 @@
 from datetime import datetime
-from paths import CONFIG_PATH
+from qant.paths import CONFIG_PATH
 import yaml
 
 

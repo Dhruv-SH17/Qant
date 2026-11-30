@@ -1,9 +1,9 @@
 import pandas as pd
 import pytest
 
-from market_data import MarketData
-from backtester import CostModel, run_backtest
-from strategies.buy_and_hold import BuyAndHold
+from qant.market_data import MarketData
+from qant.backtester import CostModel, run_backtest
+from qant.strategies.buy_and_hold import BuyAndHold
 
 
 def build_market_data(opens: pd.DataFrame, closes: pd.DataFrame) -> MarketData:

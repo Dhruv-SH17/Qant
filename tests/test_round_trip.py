@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from metrics import round_trip_analysis
+from qant.metrics import round_trip_analysis, ROUND_TRIP_COLUMNS, RoundTrip
 
 
 def make_trades(rows: list[tuple[str, str, float, float, float]]) -> pd.DataFrame:
@@ -10,8 +10,6 @@ def make_trades(rows: list[tuple[str, str, float, float, float]]) -> pd.DataFram
     trades["date"] = pd.to_datetime(trades["date"])
     return trades
 
-
-ROUND_TRIP_COLUMNS = ["symbol", "entry_date", "exit_date", "cost", "proceeds"]
 
 
 def test_top_ups_partial_exits_and_open_position():
@@ -35,7 +33,10 @@ def test_top_ups_partial_exits_and_open_position():
                 "entry_date": pd.Timestamp("2024-01-03"),
                 "exit_date": pd.Timestamp("2024-02-05"),
                 "cost": 1_001.0,      # 20 x $50 + $1
-                "proceeds": 838.0,    # ($360 - $1) + ($480 - $1)
+                "proceeds": 838.0,
+                "profit_and_loss": -163.0,
+                "trip_return": 838.0 / 1_001.0 - 1,
+                "holding_days": 33,   # Jan 3 -> Feb 5    # ($360 - $1) + ($480 - $1)
             },
             {
                 "symbol": "XLK",
@@ -43,6 +44,9 @@ def test_top_ups_partial_exits_and_open_position():
                 "exit_date": pd.Timestamp("2024-02-01"),
                 "cost": 1_552.0,      # ($1,000 + $1) + ($550 + $1)
                 "proceeds": 1_799.0,  # $1,800 - $1
+                "profit_and_loss": 247.0,
+                "trip_return": 1_799.0 / 1_552.0 - 1,
+                "holding_days": 30,   # Jan 2 -> Feb 1
             },
         ],
         columns=ROUND_TRIP_COLUMNS,

@@ -1,9 +1,9 @@
 import pandas as pd
-from market_data import MarketData
+from qant.market_data import MarketData
 from dataclasses import dataclass
-from features import calculate_sma
+from qant.features import calculate_sma
 import numpy as np
-from backtester import _validate_weights
+from qant.backtester import _validate_weights
 
 @dataclass(frozen=True)
 class MovingAverageCrossover:

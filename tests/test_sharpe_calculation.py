@@ -3,7 +3,7 @@ import math
 import pandas as pd
 import pytest
 
-from metrics import calculate_sharpe_ratio
+from qant.metrics import calculate_sharpe_ratio
 
 
 def make_equity(values: list[float]) -> pd.Series:

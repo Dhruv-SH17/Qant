@@ -22,3 +22,6 @@ trade-logs/
 
 # CPP Build Files
 build/
+
+src/qant.egg-info/
+backtest.prof

@@ -1,7 +1,10 @@
 import pandas as pd
-from math import sqrt
+from math import sqrt, isclose
 from numpy import nan, isclose
-from features import calculate_daily_returns
+from qant.features import calculate_daily_returns
+from qant.backtester import Trade, MIN_TRADE_SHARES
+from qant.round_trip import RoundTrip, ROUND_TRIP_COLUMNS
+from dataclasses import asdict, fields
 
 
 def calculate_rolling_volatility[PricesData: (pd.DataFrame, pd.Series)](prices: PricesData,
@@ -175,3 +178,69 @@ def summarize_metrics(equity: pd.Series, risk_free_rate: float = 0, periods_per_
     })
 
     return summary
+
+def _is_flat(shares: float, tolerance: float) -> bool:
+    """True when a position is close enough to zero to count as no position."""
+    return abs(shares) <= tolerance
+
+
+def round_trip_analysis(
+    trades: pd.DataFrame,
+    tolerance: float = MIN_TRADE_SHARES,
+) -> pd.DataFrame:
+    """Pair entries with exits into round trips, one row per completed trip.
+
+    A trip opens on a buy from a flat position and closes when the position
+    returns to flat. Buys and sells in between belong to the same trip.
+    Positions still open at the end are left out.
+    """
+    trips: list[RoundTrip] = []
+
+    for symbol, group in trades.groupby("symbol"):
+        position_shares = 0.0
+        cost = 0.0
+        proceeds = 0.0
+        entry_date: pd.Timestamp | None = None
+
+        sorted_trades = group.sort_values(by="date", kind="stable")
+
+        for date, shares, price, commission in zip(
+            pd.DatetimeIndex(sorted_trades["date"]),
+            sorted_trades["shares"].to_numpy(dtype=float),
+            sorted_trades["price"].to_numpy(dtype=float),
+            sorted_trades["commission"].to_numpy(dtype=float),
+        ):
+            was_flat = _is_flat(position_shares, tolerance)
+
+            if shares > 0:
+                if was_flat:
+                    entry_date = date
+                cost += shares * price + commission
+            else:
+                if was_flat:
+                    raise ValueError(f"{symbol}: sell on {date.date()} while no shares are held.")
+                proceeds += abs(shares) * price - commission
+
+            position_shares += shares
+
+            if position_shares < -tolerance:
+                raise ValueError(f"{symbol}: position went negative ({position_shares}) on {date.date()}.")
+
+            if _is_flat(position_shares, tolerance):
+                if entry_date is None:
+                    raise ValueError(f"{symbol}: trip closed on {date.date()} without an entry date.")
+                trips.append(
+                    RoundTrip(
+                        symbol=str(symbol),
+                        entry_date=entry_date,
+                        exit_date=date,
+                        cost=cost,
+                        proceeds=proceeds,
+                    )
+                )
+                position_shares = 0.0
+                cost = 0.0
+                proceeds = 0.0
+                entry_date = None
+
+    return pd.DataFrame([trip.to_row() for trip in trips], columns=ROUND_TRIP_COLUMNS)

@@ -1,6 +1,6 @@
 import pandas as pd
-from strategies.moving_average_crossover import MovingAverageCrossover
-from market_data import MarketData
+from qant.strategies.moving_average_crossover import MovingAverageCrossover
+from qant.market_data import MarketData
 
 
 def test_holdings_buy_stop_cooldown_reentry_sell():

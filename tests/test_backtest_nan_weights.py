@@ -1,8 +1,8 @@
 import numpy as np
 import pandas as pd
 
-from backtester import CostModel, run_backtest
-from market_data import MarketData
+from qant.backtester import CostModel, run_backtest
+from qant.market_data import MarketData
 
 SYMBOLS = ["AAA", "BBB", "CCC"]
 NO_COSTS = CostModel(slippage=0.0, commission=0.0)

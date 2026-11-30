@@ -1,16 +1,16 @@
 import os
 import pandas as pd
-from features import calculate_daily_returns
+from qant.features import calculate_daily_returns
 from alpaca.data import StockHistoricalDataClient
 from alpaca.data.requests import StockBarsRequest
 from alpaca.data.timeframe import TimeFrame
 from alpaca.data.enums import Adjustment
 from alpaca.data.models import BarSet
 from datetime import datetime, timedelta, timezone
-from market_data import field_table
+from qant.market_data import field_table
 from typing import Literal
 from pathlib import Path
-from paths import CACHE_DIR
+from qant.paths import CACHE_DIR
 import logging
 
 
