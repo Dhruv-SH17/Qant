@@ -12,6 +12,7 @@ from matplotlib.axes import Axes
 from reporting import save_log
 from plots import plot_dashboard, add_tooltips
 from mplcursors import cursor
+from metrics import round_trip_analysis
 
 logging.basicConfig(level=logging.INFO, 
                     format="%(asctime)s %(levelname)s %(message)s",
