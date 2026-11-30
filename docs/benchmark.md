@@ -27,7 +27,7 @@ Method used for every timing below:
 | Python | 3.14.10 |
 | pandas | 3.1.1 |
 | NumPy | 2.5.5 |
-| Commit | 82dd308 |
+| Commit | c75be3c |
 
 ## Scenario
 
@@ -92,4 +92,4 @@ speedup comes from removing pandas overhead and how much from C++ and multithrea
 
 | Date | Commit | Change | Median |
 |---|---|---|---|
-| 2026-11-30 | 82dd308 | Baseline: pandas day-by-day loop | 0.945 s |
+| 2026-11-30 | c75be3c | Baseline: pandas day-by-day loop | 0.945 s |
