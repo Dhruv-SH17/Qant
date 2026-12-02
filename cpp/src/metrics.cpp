@@ -26,4 +26,5 @@ double qant::calculateMaxDrawdown(std::span<const double> equity){
         }
     }
     return lowest;
+
 }

@@ -25,7 +25,11 @@ add_library(qant::core ALIAS qant_core)
 target_sources(qant_core PUBLIC
     FILE_SET HEADERS
     BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/include
-    FILES include/qant/metrics.h
+    FILES
+        include/qant/metrics.h
+        include/qant/trade.h
+        include/qant/types.h
+        include/qant/portfolio.h
 )
 
 target_include_directories(qant_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
