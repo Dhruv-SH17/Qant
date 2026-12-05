@@ -17,25 +17,26 @@ else()
 endif()
 
 # The engine library.
-add_library(qant_core STATIC
+add_library(qant_engine STATIC
     src/metrics.cpp
+    src/portfolio.cpp
 )
-add_library(qant::core ALIAS qant_core)
+add_library(qant::engine ALIAS qant_engine)
 
-target_sources(qant_core PUBLIC
+target_sources(qant_engine PUBLIC
     FILE_SET HEADERS
     BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/include
     FILES
         include/qant/metrics.h
         include/qant/trade.h
         include/qant/types.h
+        include/qant/constants.h
         include/qant/portfolio.h
 )
 
-target_include_directories(qant_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_compile_features(qant_core PUBLIC cxx_std_20)
-set_target_properties(qant_core PROPERTIES CXX_EXTENSIONS OFF)
-target_link_libraries(qant_core PRIVATE qant_warnings)
+target_compile_features(qant_engine PUBLIC cxx_std_20)
+set_target_properties(qant_engine PROPERTIES CXX_EXTENSIONS OFF)
+target_link_libraries(qant_engine PRIVATE qant_warnings)
 
 # Unit tests.
 if(QANT_BUILD_TESTS)
@@ -50,9 +51,10 @@ if(QANT_BUILD_TESTS)
 
     add_executable(qant_tests
         tests/test_metrics.cpp
+        tests/test_portfolio.cpp
     )
     set_target_properties(qant_tests PROPERTIES CXX_EXTENSIONS OFF)
-    target_link_libraries(qant_tests PRIVATE qant::core qant_warnings Catch2::Catch2WithMain)
+    target_link_libraries(qant_tests PRIVATE qant::engine qant_warnings Catch2::Catch2WithMain)
 
     enable_testing()
     list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
