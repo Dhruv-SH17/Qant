@@ -3,6 +3,7 @@ from dataclasses import dataclass, asdict, fields
 import pandas as pd
 from qant.market_data import MarketData
 import numpy as np
+from qant.backtest_config import BacktestConfig
 
 logger = logging.getLogger(__name__)
 
@@ -17,16 +18,6 @@ WEIGHT_TOLERANCE = 1e-9
 MIN_TRADE_SHARES = 1e-9
 CASH_TOLERANCE = 1e-6
 
-@dataclass(frozen=True)
-class CostModel:
-    """Trading costs that are applied to every simulated fill."""
-
-    slippage: float
-    commission: float
-
-    def __post_init__(self) -> None:
-        if self.slippage < 0 or self.commission < 0:
-            raise ValueError(f"Costs must be non-negative. got {self}")
 
 @dataclass(frozen=True)
 class Trade:
@@ -83,10 +74,7 @@ class Portfolio:
 def run_backtest(
         weights: pd.DataFrame,
         market: MarketData,
-        initial_cash: float,
-        costs: CostModel,
-        cash_buffer: float = 0.02,
-        whole_share_sizing: bool = False
+        config: BacktestConfig
     ) -> BacktestResult:
     """Simulate trading the target weights on historical prices.
  
@@ -95,10 +83,6 @@ def run_backtest(
     cash_buffer: fraction of portfolio value always kept in cash, so overnight price moves can't make planned buys unaffordable.
     """
 
-    if initial_cash <= 0:
-        raise ValueError(f"Initial cash must be positive, got: {initial_cash}")
-    if not 0 <= cash_buffer < 1:
-        raise ValueError(f"Cash buffer must be between [0, 1). Got: {cash_buffer}")
 
     symbols = market.close.columns
 
@@ -111,7 +95,7 @@ def run_backtest(
     opens = market.open[symbols]
     closes = market.close[symbols]
 
-    portfolio = Portfolio(initial_cash, symbols)
+    portfolio = Portfolio(config.initial_cash, symbols)
 
     trades: list[Trade] = []
     equity: list[float] = []
@@ -122,7 +106,7 @@ def run_backtest(
     for i, date in enumerate(dates):
         #first fill anything pending from yesterday's trades
         if pending is not None:
-            trades.extend(_execute(portfolio, pending, opens.iloc[i], date, costs, whole_share_sizing))
+            trades.extend(_execute(portfolio, pending, opens.iloc[i], date, config.slippage, config.commission, config.whole_share_sizing))
             pending = None
 
         close_prices = closes.iloc[i]
@@ -133,7 +117,7 @@ def run_backtest(
         # store today's decision to execute tomorrow
         row = decisions.iloc[i]
         if row.notna().any():
-            pending = _target_shares(portfolio, row, close_prices, cash_buffer, whole_share_sizing)
+            pending = _target_shares(portfolio, row, close_prices, config.cash_buffer, config.whole_share_sizing)
 
     if pending is not None:
         logger.info("Decision on the last date (%s) was not fulfilled because there is no next date.", dates[-1].date())
@@ -202,7 +186,8 @@ def _execute(
     target_shares: pd.Series,
     open_prices: pd.Series,
     date: pd.Timestamp,
-    costs: CostModel,
+    slippage: float,
+    commission: float,
     whole_share_sizing: bool = False
     ) -> list[Trade]:
 
@@ -217,19 +202,19 @@ def _execute(
 
     sells = changes[changes < 0]
 
-    sell_prices = open_prices[sells.index] * (1 - costs.slippage)
+    sell_prices = open_prices[sells.index] * (1 - slippage)
 
     for symbol, qty, price in zip(sells.index, sells.to_numpy(), sell_prices.to_numpy()):
-        trade = Trade(date, symbol, float(qty), float(price), costs.commission)
+        trade = Trade(date, symbol, float(qty), float(price), commission)
         
         portfolio.apply_trade(trade)
         trades.append(trade)
 
 
     buys = changes[changes > 0]
-    buy_prices = open_prices[buys.index] * (1 + costs.slippage)
+    buy_prices = open_prices[buys.index] * (1 + slippage)
     buy_cost = float((buys * buy_prices).sum())
-    budget = portfolio.cash - costs.commission * len(buys)
+    budget = portfolio.cash - commission * len(buys)
 
     if buy_cost > budget:
         if budget <= 0:
@@ -243,7 +228,7 @@ def _execute(
             buy_prices = buy_prices[buys.index]
 
     for symbol, qty, price in zip(buys.index, buys.to_numpy(), buy_prices.to_numpy()):
-        trade = Trade(date, symbol, float(qty), float(price), costs.commission)
+        trade = Trade(date, symbol, float(qty), float(price), commission)
         portfolio.apply_trade(trade)
         trades.append(trade)
 

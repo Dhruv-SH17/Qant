@@ -3,7 +3,8 @@ from qant.market_data import symbol_bars, field_table
 from qant.data import get_bars, data_report
 import pandas as pd
 import logging
-from qant.backtester import run_backtest, CostModel
+from qant.backtester import run_backtest
+from qant.backtest_config import BacktestConfig
 from qant.strategies.buy_and_hold import BuyAndHold
 from qant.strategies.moving_average_crossover import MovingAverageCrossover
 from qant.market_data import MarketData
@@ -44,32 +45,31 @@ ma_weights_15 = ma_crossover_strategy_15.weights(data)
 ma_weights_50 = ma_crossover_strategy_50.weights(data)
 buy_hold_weights = buyhold_strategy.weights(data)
 
-backtest_cfg = cfg['backtest']
+
+backtest_config = BacktestConfig(
+    initial_cash=float(cfg['backtest']['initial_cash']),
+    slippage=float(cfg['backtest']['costs']['slippage']),
+    commission=float(cfg['backtest']['costs']['commission']),
+    whole_share_sizing=False,
+    cash_buffer=float(cfg['backtest']['cash_buffer'])
+)
 
 result_ma_50 = run_backtest(
     ma_weights_50,
     data,
-    float(backtest_cfg['initial_cash']),
-    CostModel(cfg['backtest']['costs']['slippage'], 0.0),
-    float(cfg['backtest']['cash_buffer'])
+    config=backtest_config
 )
 
 result_ma_15 = run_backtest(
     ma_weights_15,
     data,
-    float(backtest_cfg['initial_cash']),
-    CostModel(cfg['backtest']['costs']['slippage'], 0.0),
-    float(cfg['backtest']['cash_buffer']),
-    whole_share_sizing=True
+    config=backtest_config
 )
-
 
 result_buy_hold = run_backtest(
     buy_hold_weights,
     data,
-    float(backtest_cfg['initial_cash']),
-    CostModel(cfg['backtest']['costs']['slippage'], 0.0),
-    float(cfg['backtest']['cash_buffer'])
+    config=backtest_config
 )
 
 now = pd.Timestamp.now()
