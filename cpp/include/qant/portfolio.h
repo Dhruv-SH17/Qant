@@ -1,7 +1,7 @@
 #pragma once
-#include <vector>
 #include "qant/types.h"
 #include "qant/trade.h"
+#include <vector>
 #include <span>
 
 namespace qant {
