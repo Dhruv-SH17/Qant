@@ -1,12 +1,18 @@
 import numpy as np
 import pandas as pd
 
-from qant.backtester import CostModel, run_backtest
+from qant.backtester import run_backtest
 from qant.market_data import MarketData
+from qant.backtest_config import BacktestConfig
 
 SYMBOLS = ["AAA", "BBB", "CCC"]
-NO_COSTS = CostModel(slippage=0.0, commission=0.0)
 
+config = BacktestConfig(
+    initial_cash=10_000,
+    slippage=0.0,
+    commission=0.0,
+    cash_buffer=0.02
+)
 
 def make_flat_market(n_days: int, price: float = 100.0) -> MarketData:
     """Market where every open and close equals `price`, so nothing moves."""
@@ -30,9 +36,9 @@ def test_nan_weight_leaves_symbol_untouched():
         },
         index=dates[:2],
     )
-
+    
     result = run_backtest(
-        weights, market, initial_cash=10_000, costs=NO_COSTS, cash_buffer=0.02
+        weights, market, config
     )
 
     after_buy = result.positions.iloc[1]   # day 0 decision filled at day 1 open
@@ -59,7 +65,7 @@ def test_all_nan_row_means_hold():
     )
 
     result = run_backtest(
-        weights, market, initial_cash=10_000, costs=NO_COSTS, cash_buffer=0.02
+        weights, market, config
     )
 
     pd.testing.assert_series_equal(

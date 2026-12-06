@@ -1,0 +1,55 @@
+#pragma once
+
+#include "qant/types.h"
+#include "qant/backtestConfig.h"
+#include "qant/trade.h"
+#include "qant/tableView.h"
+#include "qant/portfolio.h"
+
+#include <vector>
+#include <span>
+
+
+namespace qant {
+    
+    struct BacktestResult {
+    
+        std::vector<double> equity;
+        std::vector<double> cash;
+        std::vector<double> positions;
+        std::vector<Trade> trades;
+    
+    };
+
+    class Backtester {
+        
+        public:
+        explicit Backtester(Index nSymbols);
+        
+        BacktestResult run(TableView opens, TableView closes, TableView weights, const BacktestConfig& config);
+        
+        private:
+        Portfolio portfolio_;
+        std::vector<double> targetShares_;
+        bool hasPending_{false};
+        std::vector<double> changes_;
+
+    };
+
+    void targetShares(const Portfolio& portfolio,
+                  std::span<const double> weights,
+                  std::span<const double> closes,
+                  const BacktestConfig& config,
+                  std::span<double> out);
+
+
+    void execute(Portfolio& portfolio,
+             std::span<const double> targets,
+             std::span<const double> opens,
+             Index day,
+             const BacktestConfig& config,
+             std::span<double> changes,
+             std::vector<Trade>& trades);
+    
+
+}

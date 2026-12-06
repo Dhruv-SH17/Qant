@@ -2,9 +2,16 @@ import pandas as pd
 import pytest
 
 from qant.market_data import MarketData
-from qant.backtester import CostModel, run_backtest
+from qant.backtester import run_backtest
+from qant.backtest_config import BacktestConfig
 from qant.strategies.buy_and_hold import BuyAndHold
 
+config = BacktestConfig(
+    initial_cash=10_000,
+    slippage=0.0,
+    commission=0.0,
+    cash_buffer=0.0
+)
 
 def build_market_data(opens: pd.DataFrame, closes: pd.DataFrame) -> MarketData:
     """Test helper. This function just """
@@ -18,6 +25,6 @@ def test_final_equity_matches_hand_calculation():
     market = build_market_data(opens, closes)
     weights = BuyAndHold().weights(market)
 
-    result = run_backtest(weights, market, 10_000, CostModel(slippage=0.0, commission=0.0), cash_buffer=0)
+    result = run_backtest(weights, market, config)
 
     assert result.equity.iloc[-1] == pytest.approx(9621.99)
