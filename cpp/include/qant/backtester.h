@@ -18,32 +18,35 @@ namespace qant {
         std::vector<double> cash;
         std::vector<double> positions;
         std::vector<Trade> trades;
+        std::vector<Index> skippedBuyDays;
     
     };
 
     class Backtester {
         
         public:
-        explicit Backtester(Index nSymbols);
+        explicit Backtester(const BacktestConfig& config, Index nSymbols);
         
-        BacktestResult run(TableView opens, TableView closes, TableView weights, const BacktestConfig& config);
+        BacktestResult run(TableView opens, TableView closes, TableView weights);
         
         private:
+        const BacktestConfig config_;
         Portfolio portfolio_;
         std::vector<double> targetShares_;
-        bool hasPending_{false};
         std::vector<double> changes_;
+        bool hasPending_{false};
 
     };
 
-    void targetShares(const Portfolio& portfolio,
-                  std::span<const double> weights,
-                  std::span<const double> closes,
-                  const BacktestConfig& config,
-                  std::span<double> out);
+    void targetShares(
+        const Portfolio& portfolio,
+        std::span<const double> weights,
+        std::span<const double> closes,
+        const BacktestConfig& config,
+        std::span<double> out);
 
 
-    void execute(Portfolio& portfolio,
+    bool execute(Portfolio& portfolio,
              std::span<const double> targets,
              std::span<const double> opens,
              Index day,
@@ -51,5 +54,4 @@ namespace qant {
              std::span<double> changes,
              std::vector<Trade>& trades);
     
-
 }

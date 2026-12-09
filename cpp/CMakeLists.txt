@@ -20,6 +20,9 @@ endif()
 add_library(qant_engine STATIC
     src/metrics.cpp
     src/portfolio.cpp
+    src/tableView.cpp
+    src/backtestConfig.cpp
+    src/backtester.cpp
 )
 add_library(qant::engine ALIAS qant_engine)
 
@@ -32,6 +35,9 @@ target_sources(qant_engine PUBLIC
         include/qant/types.h
         include/qant/constants.h
         include/qant/portfolio.h
+        include/qant/tableView.h
+        include/qant/backtestConfig.h
+        include/qant/backtester.h
 )
 
 target_compile_features(qant_engine PUBLIC cxx_std_20)
@@ -52,6 +58,7 @@ if(QANT_BUILD_TESTS)
     add_executable(qant_tests
         tests/test_metrics.cpp
         tests/test_portfolio.cpp
+        tests/test_backtester.cpp
     )
     set_target_properties(qant_tests PROPERTIES CXX_EXTENSIONS OFF)
     target_link_libraries(qant_tests PRIVATE qant::engine qant_warnings Catch2::Catch2WithMain)
