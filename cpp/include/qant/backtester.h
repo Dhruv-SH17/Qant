@@ -28,7 +28,8 @@ namespace qant {
         explicit Backtester(const BacktestConfig& config, Index nSymbols);
         
         BacktestResult run(TableView opens, TableView closes, TableView weights);
-        
+        void validate(const TableView& opens, const TableView& closes, const TableView& weights) const;
+
         private:
         const BacktestConfig config_;
         Portfolio portfolio_;

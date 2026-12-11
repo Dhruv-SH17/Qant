@@ -7,13 +7,13 @@ and automated paper trading on Alpaca.
 ## Why
 
 Evaluating a strategy means running it many times using parameter sweeps,
-walk-forward windows, cost sensitivity, Monte Carlo simulations etc. The Python backtester is
+walk-forward windows, cost sensitivity, Monte Carlo simulations etc which can be taxing. The Python backtester is
 correct but slow, about **0.95 s per backtest** on 1,738 trading days × 9 ETFs,
 or roughly 16 minutes for a 1,000-run sweep on one core. Profiling shows the
 time is almost all pandas per-call overhead in a loop that can't be vectorized,
 because each day's cash depends on the previous day's fills.
 
-I think the answer is to keep strategy research in Python and move the simulation
+The ideal design here is to keep strategy research in Python and move the simulation
 into a C++ engine:
 
 - **Python** builds the target weights and handles data, labels and reporting.

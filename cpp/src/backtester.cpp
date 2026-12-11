@@ -101,7 +101,7 @@ bool qant::execute(Portfolio& portfolio,
                 double rounded = std::rint(changes[i] * 1e9) / 1e9;
         
                 changes[i] = std::floor(rounded);
-        
+
             }
 
         }
@@ -119,4 +119,84 @@ bool qant::execute(Portfolio& portfolio,
     return false;
 
 }
+
+void qant::Backtester::validate(const TableView& opens, const TableView& closes, const TableView& weights) const {
+
+    if (opens.nDays() != closes.nDays()) {
     
+        throw std::invalid_argument("Opens and Closes table's days don't match up. Closes: "
+            + std::to_string(closes.nDays()) + ", Opens: " + std::to_string(opens.nDays()));
+    
+    } else if (weights.nDays() != closes.nDays()) {
+    
+        throw std::invalid_argument("Number of days in weights (" + std::to_string(weights.nDays())
+            + ") table doesn't match with closes (" + std::to_string(closes.nDays()) + ") table.");
+    
+    }
+
+    if (opens.nSymbols() != closes.nSymbols()) {
+        
+        throw std::invalid_argument("Opens and Closes table's symbols don't match up. Closes: "
+            + std::to_string(closes.nSymbols()) + ", Opens: " + std::to_string(opens.nSymbols()));
+
+    } else if (weights.nSymbols() != portfolio_.shares().size()) {
+        
+        throw std::invalid_argument("Number of symbols in weights (" + std::to_string(weights.nSymbols())
+            + ") table doesn't match with portfolio shares (" + std::to_string(portfolio_.shares().size()) + ") table.");
+    
+        }
+
+    if (opens.nSymbols() != portfolio_.shares().size()) {
+        
+        throw std::invalid_argument("Number of symbols in portfolio ("
+            + std::to_string(portfolio_.shares().size()) + ") and opens ("
+            + std::to_string(opens.nSymbols()) + ") don't match up.");
+    
+    }
+    
+    for (Index i = 0; i < weights.nDays(); i++) {
+
+        std::span<const double> today = weights.row(i);
+        double total = 0.0;
+        
+        for (Index j = 0; j < today.size(); j++) {
+            
+            if (!std::isnan(today[j])) {
+
+                if(today[j] < 0.0) {
+                    throw std::invalid_argument("Weight is less than 0 for symbol ("
+                        + std::to_string(j) + "), on day: " + std::to_string(i));
+                }
+
+                if(today[j] > 0.0){
+
+                    if(std::isnan(closes.at(i, j)) || closes.at(i, j) <= 0.0) {
+
+                        throw std::invalid_argument("Weight is positive for symbol: ("
+                            + std::to_string(j) + ") but there's not close price on day: (" + std::to_string(i) + ")");
+                    
+                        }
+
+                }
+
+                total += today[j];
+            }
+
+        }
+
+        if (total > 1 + WEIGHT_TOLERANCE) {
+        
+            throw std::invalid_argument("Weights on day: " + std::to_string(i) + ", add up to be more than 1.0");
+        
+        }
+    }
+}
+
+qant::BacktestResult qant::Backtester::run(TableView opens, TableView closes, TableView weights) {
+    
+    validate(opens, closes, weights);
+
+    portfolio_.reset();
+    hasPending_ = false;
+
+}
