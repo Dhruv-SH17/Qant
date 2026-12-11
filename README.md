@@ -41,9 +41,9 @@ flowchart LR
 
 ## Status
 
-In progress. The Python backtester, metrics and plots are done. Work is
-currently on the C++ engine; strategies beyond moving-average crossover are on
-hold until it's finished.
+IN PROGRESS currently: Python bindings using pybind, then parity tests
+
+Strategies beyond moving-average crossover are on hold until it's finished.
 
 **Python research stack**
 - [x] Data pipeline: Alpaca download, Parquet cache, incremental updates, validation, data-quality report
@@ -58,7 +58,7 @@ hold until it's finished.
 **C++ engine**
 - [x] CMake build, presets, Catch2 unit tests
 - [x] Core types: portfolio, read-only table views over NumPy-layout data, backtest configuration
-- [ ] Backtest loop (target shares, order execution, daily simulation)
+- [x] Backtest loop (target shares, order execution, daily simulation)
 - [ ] Python bindings (pybind11) and parity tests against the Python backtester
 - [ ] Batch API and thread pool for parameter sweeps; ThreadSanitizer in CI
 - [ ] Benchmarks: speedup vs. pandas and NumPy, scaling across cores

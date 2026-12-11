@@ -13,7 +13,11 @@
 namespace qant {
     
     struct BacktestResult {
-    
+        /*
+        All of these hold values for each day.
+        Accessing any position for any symbol would be positions[day * nSymbols + s]
+        */
+
         std::vector<double> equity;
         std::vector<double> cash;
         std::vector<double> positions;
@@ -27,7 +31,7 @@ namespace qant {
         public:
         explicit Backtester(const BacktestConfig& config, Index nSymbols);
         
-        BacktestResult run(TableView opens, TableView closes, TableView weights);
+        void run(TableView opens, TableView closes, TableView weights, BacktestResult& result);
         void validate(const TableView& opens, const TableView& closes, const TableView& weights) const;
 
         private:

@@ -5,6 +5,7 @@
 #include <string>
 #include <cmath>
 #include <iostream>
+#include <algorithm>
 qant::Backtester::Backtester(const BacktestConfig& config, Index nSymbols)
     : config_(config),
     portfolio_(config.initialCash, nSymbols),
@@ -192,11 +193,58 @@ void qant::Backtester::validate(const TableView& opens, const TableView& closes,
     }
 }
 
-qant::BacktestResult qant::Backtester::run(TableView opens, TableView closes, TableView weights) {
+void qant::Backtester::run(TableView opens, TableView closes, TableView weights, BacktestResult& result){
     
     validate(opens, closes, weights);
 
     portfolio_.reset();
     hasPending_ = false;
+
+    result.cash.clear();
+    result.cash.reserve(weights.nDays());
+
+    result.equity.clear();
+    result.equity.reserve(weights.nDays());
+    
+    result.positions.clear();
+    result.positions.reserve(weights.nDays()*weights.nSymbols());
+
+    result.skippedBuyDays.clear();
+    
+    /*
+    We don't know how many trades will occur so we can reserve the number of symbols * 50 to start.
+    At best this saves us a few reallocations
+    */
+    
+    result.trades.clear();
+    result.trades.reserve(weights.nSymbols() * 50);
+    for (Index day = 0; day < weights.nDays(); day++) {
+        if (hasPending_) {
+            bool skipped = execute(portfolio_, targetShares_, opens.row(day), day, config_, changes_, result.trades);
+            hasPending_ = false;
+            if(skipped) {
+                result.skippedBuyDays.push_back(day);
+            }
+        }
+
+        result.equity.push_back(portfolio_.value(closes.row(day)));
+        result.cash.push_back(portfolio_.cash());
+        
+        const auto held = portfolio_.shares();
+        result.positions.insert(result.positions.end(), held.begin(), held.end());
+
+        //check if any of today's weights aren't NaN
+        const auto weightsToday = weights.row(day);
+        bool hasValidWeight = std::any_of(weightsToday.begin(), weightsToday.end(), [](const auto x){
+            return !std::isnan(x);
+        });
+
+        if(hasValidWeight) {
+            targetShares(portfolio_, weightsToday, closes.row(day), config_, targetShares_);
+            hasPending_ = true;
+        }
+
+    }
+
 
 }

@@ -186,3 +186,4 @@ TEST_CASE("targetShares: whole-share sizing ignores floating-point fuzz", "[back
 
     REQUIRE(out[0] == 49.0);
 }
+

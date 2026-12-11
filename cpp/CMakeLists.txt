@@ -59,6 +59,7 @@ if(QANT_BUILD_TESTS)
         tests/test_metrics.cpp
         tests/test_portfolio.cpp
         tests/test_backtester.cpp
+        tests/test_run.cpp
     )
     set_target_properties(qant_tests PROPERTIES CXX_EXTENSIONS OFF)
     target_link_libraries(qant_tests PRIVATE qant::engine qant_warnings Catch2::Catch2WithMain)
