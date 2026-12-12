@@ -11,7 +11,7 @@ import mplcursors
 
 
 # Benchmark plot constants
-BENCHMARK_STYLE: dict[str, Any] = {"color": "grey", "linestyle": "--"}
+BENCHMARK_STYLE: dict[str, Any] = {"color": "orange", "linestyle": ":", "zorder": 3}
 # Metric format constants
 METRIC_FORMATS = {
     "total_return": "{:.1%}",

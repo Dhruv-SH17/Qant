@@ -23,6 +23,7 @@ add_library(qant_engine STATIC
     src/tableView.cpp
     src/backtestConfig.cpp
     src/backtester.cpp
+    src/profiler.cpp
 )
 add_library(qant::engine ALIAS qant_engine)
 
@@ -38,6 +39,7 @@ target_sources(qant_engine PUBLIC
         include/qant/tableView.h
         include/qant/backtestConfig.h
         include/qant/backtester.h
+        include/qant/profiler.h
 )
 
 target_compile_features(qant_engine PUBLIC cxx_std_20)

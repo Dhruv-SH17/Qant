@@ -41,7 +41,7 @@ flowchart LR
 
 ## Status
 
-IN PROGRESS currently: Python bindings using pybind, then parity tests
+IN PROGRESS currently: Parity tests done. Multithreaded parameter sweeps next.
 
 Strategies beyond moving-average crossover are on hold until it's finished.
 
@@ -59,7 +59,7 @@ Strategies beyond moving-average crossover are on hold until it's finished.
 - [x] CMake build, presets, Catch2 unit tests
 - [x] Core types: portfolio, read-only table views over NumPy-layout data, backtest configuration
 - [x] Backtest loop (target shares, order execution, daily simulation)
-- [ ] Python bindings (pybind11) and parity tests against the Python backtester
+- [x] Python bindings (pybind11) and parity tests against the Python backtester
 - [ ] Batch API and thread pool for parameter sweeps; ThreadSanitizer in CI
 - [ ] Benchmarks: speedup vs. pandas and NumPy, scaling across cores
 

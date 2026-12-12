@@ -15,6 +15,8 @@ from qant.plots import plot_dashboard, add_tooltips
 from mplcursors import cursor
 from qant.metrics import round_trip_analysis
 
+from qant import engine
+
 logging.basicConfig(level=logging.INFO, 
                     format="%(asctime)s %(levelname)s %(message)s",
                     handlers=[
@@ -36,12 +38,11 @@ data = MarketData.from_bars(universe_bars)
 
 
 buyhold_strategy = BuyAndHold()
-ma_crossover_strategy_15 = MovingAverageCrossover(15, 75)
 ma_crossover_strategy_50 = MovingAverageCrossover(50, 200)
 
 
 
-ma_weights_15 = ma_crossover_strategy_15.weights(data)
+
 ma_weights_50 = ma_crossover_strategy_50.weights(data)
 buy_hold_weights = buyhold_strategy.weights(data)
 
@@ -60,10 +61,10 @@ result_ma_50 = run_backtest(
     config=backtest_config
 )
 
-result_ma_15 = run_backtest(
-    ma_weights_15,
-    data,
-    config=backtest_config
+result_ma_cpp = engine.run_backtest(data.open,
+    data.close,
+    ma_weights_50,
+    backtest_config
 )
 
 result_buy_hold = run_backtest(
@@ -75,9 +76,10 @@ result_buy_hold = run_backtest(
 now = pd.Timestamp.now()
 save_log(result_buy_hold.trades, now, buyhold_strategy.name)
 
-equity_dict = {f"{ma_crossover_strategy_15.name}": result_ma_15.equity,
-               f"{buyhold_strategy.name}": result_buy_hold.equity,
+
+print(f"last date: {data.close.iloc[-1]}")
+equity_dict = {f"ma_crossover_strategy_CPP": result_ma_cpp.equity,
                f"{ma_crossover_strategy_50.name}": result_ma_50.equity}
-dashboard = plot_dashboard(equity_dict, buyhold_strategy.name, pd.Timestamp("2021-01-01"))
+dashboard = plot_dashboard(equity_dict, "ma_crossover_strategy_CPP", pd.Timestamp("2021-01-01"))
 cursor = add_tooltips(dashboard)
 plt.show()

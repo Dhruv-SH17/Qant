@@ -1,6 +1,177 @@
 #include <pybind11/pybind11.h>
+#include <pybind11/numpy.h>
+#include <pybind11/stl.h>
+
+#include "qant/backtestConfig.h"
+#include "qant/backtester.h"
+
+#include "qant/profiler.h"
+#include <cstddef>
+#include <span>
+#include <stdexcept>
+#include <vector>
+#include <string>
+namespace py = pybind11;
+
+
+//C-style array (row-major) and forces only accepting a numpy array
+using Array2D = py::array_t<double, py::array::c_style | py::array::forcecast>;
+
+namespace {
+    
+    qant::TableView asTableView(const Array2D& arr, const char* name) {
+
+        if(arr.ndim() != 2) {
+            throw std::invalid_argument(std::string(name) + " must be a 2D array (nDays, nSymbols)");
+        }
+        
+        const auto nDays = static_cast<qant::Index>(arr.shape(0));
+        const auto nSymbols = static_cast<qant::Index>(arr.shape(1));
+        const auto count = static_cast<std::size_t>(arr.size());
+        
+        return qant::TableView(std::span<const double>(arr.data(), count), nDays, nSymbols);
+
+    }
+
+    template<typename T>
+    py::array_t<T> vecTo1D(const std::vector<T>& vec) {
+    
+        return py::array_t<T>(static_cast<py::ssize_t>(vec.size()), vec.data());
+    
+    }
+
+    py::array_t<double> positionsTo2D(const std::vector<double>& flat, qant::Index nSymbols) {
+        
+        if(nSymbols == 0) {
+            return py::array_t<double>({py::ssize_t{0}, py::ssize_t{0}});
+        }
+        if(flat.size() % static_cast<std::size_t>(nSymbols) != 0) {
+            throw std::runtime_error("Positions length is not divisible by the number of symbols.");
+        }
+        const auto nDays = static_cast<py::ssize_t>(flat.size() / static_cast<std::size_t>(nSymbols));
+        
+        return py::array_t<double>({nDays, static_cast<py::ssize_t>(nSymbols)}, flat.data());
+
+    }
+
+    
+
+
+}
+
 
 PYBIND11_MODULE(_engine, m) {
     m.doc() = "Qant C++ backtesting engine";
-    m.def("add", [](int a, int b) { return a + b; });
+    //m.def("add", [](int a, int b) { return a + b; });
+    m.attr("__author__") = "Dhruv Sharma";
+    m.attr("__version__") = "0.1.0";
+    py::class_<qant::BacktestConfig>(m, "BacktestConfig")
+    .def(py::init([](double initial_cash,
+                         double cash_buffer,
+                         double slippage,
+                         double commission,
+                         bool whole_share_sizing) {
+                 qant::BacktestConfig cfg;
+                 cfg.initialCash = initial_cash;
+                 cfg.cashBuffer = cash_buffer;
+                 cfg.slippage = slippage;
+                 cfg.commission = commission;
+                 cfg.wholeShareSizing = whole_share_sizing;
+                 return cfg;
+             }),
+             py::arg("initial_cash") = 10000.0,
+             py::arg("cash_buffer") = 0.02,
+             py::arg("slippage") = 0.0,
+             py::arg("commission") = 0.0,
+             py::arg("whole_share_sizing") = false)
+    .def("validate", &qant::BacktestConfig::validate)
+    .def_readwrite("initial_cash", &qant::BacktestConfig::initialCash)
+    .def_readwrite("cash_buffer", &qant::BacktestConfig::cashBuffer)
+    .def_readwrite("slippage", &qant::BacktestConfig::slippage)
+    .def_readwrite("commission", &qant::BacktestConfig::commission)
+    .def_readwrite("whole_share_sizing", &qant::BacktestConfig::wholeShareSizing);
+
+
+    py::class_<qant::Trade>(m, "Trade")
+    .def(py::init<qant::Index, qant::Index, double, double, double>(),
+         py::arg("day"),
+         py::arg("symbol"),
+         py::arg("shares"),
+         py::arg("price"),
+         py::arg("commission"))
+    .def_readonly("day", &qant::Trade::day_)
+    .def_readonly("symbol", &qant::Trade::symbol_)
+    .def_readonly("shares", &qant::Trade::shares_)
+    .def_readonly("price", &qant::Trade::price_)
+    .def_readonly("commission", &qant::Trade::commission_)
+    .def("__repr__", [](const qant::Trade& t) {
+        return "Trade(day=" + std::to_string(t.day_) +
+               ", symbol=" + std::to_string(t.symbol_) +
+               ", shares=" + std::to_string(t.shares_) +
+               ", price=" + std::to_string(t.price_) +
+               ", commission=" + std::to_string(t.commission_) + ")";
+    });
+
+
+    py::class_<qant::BacktestResult>(m, "BacktestResult")
+    .def_property_readonly("equity", [](const qant::BacktestResult& r) { return vecTo1D(r.equity); })
+    .def_property_readonly("cash", [](const qant::BacktestResult& r) { return vecTo1D(r.cash); })
+    .def_property_readonly("skipped_buy_days", [](const qant::BacktestResult& r) { return vecTo1D(r.skippedBuyDays); })
+    .def_readonly("trades", &qant::BacktestResult::trades)
+    .def("positions_2d", [](const qant::BacktestResult& r, qant::Index nSymbols) {
+        return positionsTo2D(r.positions, nSymbols);
+    }, py::arg("n_symbols"));
+
+    py::class_<qant::Backtester>(m, "Backtester")
+    .def(py::init<const qant::BacktestConfig&, qant::Index>(),
+         py::arg("config"), py::arg("n_symbols"))
+    .def("run", [](qant::Backtester& self,
+                   const Array2D& opens,
+                   const Array2D& closes,
+                   const Array2D& weights) {
+        const auto opens_view = asTableView(opens, "opens");
+        const auto closes_view = asTableView(closes, "closes");
+        const auto weights_view = asTableView(weights, "weights");
+        qant::BacktestResult result;
+        {
+            py::gil_scoped_release release;
+            self.run(opens_view, closes_view, weights_view, result);
+        }
+        return result;
+    }, py::arg("opens"), py::arg("closes"), py::arg("weights"));
+    
+    py::class_<qant::ProfileResult>(m, "ProfileResult")
+    .def_readonly("min_ms", &qant::ProfileResult::minMs)
+    .def_readonly("max_ms", &qant::ProfileResult::maxMs)
+    .def_readonly("median_ms", &qant::ProfileResult::medianMs)
+    .def_readonly("avg_ms", &qant::ProfileResult::avgMs)
+    .def_readonly("times_ms", &qant::ProfileResult::timesMs);
+
+    m.def(
+        "profile_backtest",
+        [](const qant::BacktestConfig& config,
+        qant::Index nSymbols,
+        const Array2D& opens,
+        const Array2D& closes,
+        const Array2D& weights,
+        int runs) {
+            const auto opens_view = asTableView(opens, "opens");
+            const auto closes_view = asTableView(closes, "closes");
+            const auto weights_view = asTableView(weights, "weights");
+
+            py::gil_scoped_release release;
+            return qant::profileBacktest(config, nSymbols, opens_view, closes_view, weights_view, runs);
+        },
+        py::arg("config"),
+        py::arg("n_symbols"),
+        py::arg("opens"),
+        py::arg("closes"),
+        py::arg("weights"),
+        py::arg("runs") = 10
+    );
+
+
 }
+
+
+

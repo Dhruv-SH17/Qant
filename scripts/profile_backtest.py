@@ -1,9 +1,8 @@
 from qant.config import load_config
 from qant.data import get_bars
 from qant.market_data import MarketData
-from qant.backtester import run_backtest
+from qant.backtester import run_backtest, BacktestConfig
 from qant.strategies.moving_average_crossover import MovingAverageCrossover
-from qant.backtester import CostModel
 from time import perf_counter
 from statistics import median, mean
 
@@ -23,13 +22,18 @@ def main():
 
     ma_weights = ma_crossover_strategy.weights(data)
 
+    backtest_config = BacktestConfig(
+        initial_cash=float(backtest_cfg['initial_cash']),
+        slippage=float(backtest_cfg['costs']['slippage']),
+        commission=float(backtest_cfg['costs']['commission']),
+        cash_buffer=float(backtest_cfg['cash_buffer']),
+    )
+
     # only for warming up
     run_backtest(
-        ma_weights,
-        data,
-        float(backtest_cfg['initial_cash']),
-        CostModel(backtest_cfg['costs']['slippage'], 0.0),
-        float(cfg['backtest']['cash_buffer'])
+        weights=ma_weights,
+        market=data,
+        config=backtest_config
     )
 
     times: list[float] = []
@@ -40,10 +44,9 @@ def main():
         run_backtest(
             weights=ma_weights,
             market=data,
-            initial_cash=float(backtest_cfg['initial_cash']),
-            costs=CostModel(backtest_cfg['costs']['slippage'], backtest_cfg['costs']['commission']),
-            cash_buffer=float(backtest_cfg['cash_buffer'])
+            config=backtest_config
         )
+        
         elapsed = perf_counter() - start
         times.append(elapsed)
         # print(f"backtest{i+1}: {elapsed:.3f} s")
