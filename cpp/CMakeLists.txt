@@ -44,6 +44,13 @@ target_compile_features(qant_engine PUBLIC cxx_std_20)
 set_target_properties(qant_engine PROPERTIES CXX_EXTENSIONS OFF)
 target_link_libraries(qant_engine PRIVATE qant_warnings)
 
+if(SKBUILD)
+    find_package(Python COMPONENTS Interpreter Development.Module REQUIRED)
+    find_package(pybind11 CONFIG REQUIRED)
+    pybind11_add_module(_engine bindings/module.cpp)
+    target_link_libraries(_engine PRIVATE qant::engine)
+    install(TARGETS _engine DESTINATION qant)
+endif()
 # Unit tests.
 if(QANT_BUILD_TESTS)
     include(FetchContent)

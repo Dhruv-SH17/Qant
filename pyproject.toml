@@ -1,6 +1,11 @@
 [build-system]
-requires = ["setuptools>=77"]
-build-backend = "setuptools.build_meta"
+requires = ["scikit-build-core", "pybind11"]
+build-backend = "scikit_build_core.build"
+
+[tool.scikit-build]
+cmake.source-dir="cpp"
+wheel.packages = ["src/qant"]
+cmake.define = {QANT_BUILD_TESTS = "OFF"}
 
 [project]
 name = "qant"
