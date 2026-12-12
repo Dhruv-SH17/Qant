@@ -23,8 +23,8 @@ into a C++ engine:
 - **Parity tests** check that both engines give the same results, so the fast
   engine is only trusted once it matches the reference.
 
-Benchmark method and results: [docs/benchmarks.md](docs/benchmarks.md).
-
+Benchmarks and results: [docs/benchmarks.md](docs/benchmarks.md).
+C++ and Python parity: [docs/parity.md](docs/parity.md).
 ## Architecture
 
 ```mermaid
@@ -95,10 +95,11 @@ compiler (MSVC, GCC or Clang).
    `py -3.14 -m venv .venv`, then `.venv\Scripts\Activate.ps1` (Windows) or `source .venv/bin/activate` (Linux/macOS)
 2. Install the project with its development tools: `python -m pip install -e . --group dev`
 3. Copy `.env.example` to `.env` and add your Alpaca paper-trading keys
-4. Run it: `python -m qant.main`
-5. Run the tests: `python -m pytest`
+4. Install Qant Engine: `python -m pip install -e .`
+5. Run it: `python -m qant.main`
+6. Run the tests: `python -m pytest`
 
-**C++ engine** (from `cpp/`)
+**Build C++ engine separately** (from `cpp/`)
 - Windows: `cmake --workflow --preset windows-debug`
 - Linux: `cmake --workflow --preset linux-debug`
 

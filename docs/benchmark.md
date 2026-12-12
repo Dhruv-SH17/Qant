@@ -12,7 +12,7 @@ python scripts/profile_backtest.py
 Method used for every timing below:
 
 - Data and target weights are built once, before timing; only `run_backtest(...)` is timed.
-- One untimed warm-up run, then 10 timed runs in the same process, measured with `time.perf_counter()`.
+- One untimed warm-up run, then 10 timed runs in the same process, measured with `time.perf_counter()` (Python) / `std::chrono::steady_clock` (C++).
 - The **median** is the headline number (robust to one-off slow runs); the minimum is the best case.
 - Profiles are taken with `cProfile` around a single `run_backtest` call and viewed with `snakeviz`.
   Profiling slows the code down roughly 3–4×, so profiles are used for proportions only, never for timings.
@@ -35,10 +35,10 @@ Method used for every timing below:
 |---|---|
 | Strategy | Moving-average crossover, 50/200 |
 | Universe | 9 US sector ETFs (XLK, XLF, XLE, XLV, XLI, XLY, XLP, XLU, XLB) |
-| Period | 2019-12-30 to 2026-11-27 |
-| Trading days | 1,738 |
+| Period | 2019-12-30 to 2026-11-27 (Python baseline) / 2019-12-30 to 2026-12-11 (C++) |
+| Trading days | 1,738 (Python baseline) / 1,748 (C++) |
 | Starting cash | $10,000 (from `config.yaml`) |
-| Costs | slippage: 5%, commission: $0.00 per trade (from `config.yaml`) |
+| Costs | slippage: 0.05% (`0.0005`), commission: $0.00 per trade (from `config.yaml`) |
 | Cash buffer | 2% (from `config.yaml`) |
 | Share sizing | fractional (`whole_share_sizing=False`) |
 
@@ -56,7 +56,19 @@ Method used for every timing below:
 
 At this speed, a 1,000-run parameter sweep on one core takes roughly 16 minutes.
 
-### Profile: where the time goes
+### C++ backtester (`qant._engine`, single thread): 2026-12-12
+
+| Statistic | Time |
+|---|---|
+| **Median** | **0.053 s** |
+| Minimum | 0.052 s |
+| Maximum | 0.062 s |
+| Mean | 0.055 s |
+| Per simulated day | ≈ 0.031 ms |
+
+At the mean speed (`0.055 s`), a 1,000-run parameter sweep on one core takes roughly 55 seconds.
+
+### Profile: where the time goes (Python baseline)
 
 | Function | Share of `run_backtest` |
 |---|---|
@@ -82,7 +94,7 @@ baseline's results (parity tests) before its timing counts.
 | Python, pandas loop | 0.945 s | 1× | baseline |
 | Python, NumPy arrays inside the loop | — | — | planned |
 | Python, Numba-compiled loop | — | — | planned (optional) |
-| C++ engine, single thread | — | — | planned |
+| C++ engine, single thread | 0.053 s | ~17.8× | measured |
 | C++ batch engine, N threads (1,000-run sweep) | — | — | planned |
 
 Comparing against the NumPy and Numba versions, not only the pandas loop, shows how much of the
@@ -93,3 +105,4 @@ speedup comes from removing pandas overhead and how much from C++ and multithrea
 | Date | Commit | Change | Median |
 |---|---|---|---|
 | 2026-11-30 | c75be3c | Baseline: pandas day-by-day loop | 0.945 s |
+| 2026-12-12 | 204ff15 | C++ engine, single thread (1,748 days, 9 symbols) | 0.053 s |

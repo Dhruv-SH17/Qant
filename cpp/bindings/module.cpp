@@ -43,7 +43,7 @@ namespace {
     py::array_t<double> positionsTo2D(const std::vector<double>& flat, qant::Index nSymbols) {
         
         if(nSymbols == 0) {
-            return py::array_t<double>({py::ssize_t{0}, py::ssize_t{0}});
+            return py::array_t<double>({py::ssize_t{0}, py::ssize_t{0}}, nullptr);
         }
         if(flat.size() % static_cast<std::size_t>(nSymbols) != 0) {
             throw std::runtime_error("Positions length is not divisible by the number of symbols.");

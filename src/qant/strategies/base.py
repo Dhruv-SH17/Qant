@@ -1,6 +1,6 @@
 from typing import Protocol
 import pandas as pd
-from market_data import MarketData
+from qant.market_data import MarketData
 
 
 class Strategy(Protocol):
