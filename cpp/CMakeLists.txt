@@ -7,6 +7,7 @@ project(qant_engine
 )
 
 option(QANT_BUILD_TESTS "Build the C++ unit tests" ON)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 # Warning flags, shared by every target that links this.
 add_library(qant_warnings INTERFACE)
