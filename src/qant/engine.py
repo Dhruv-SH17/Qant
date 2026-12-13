@@ -1,7 +1,6 @@
 import numpy as np
 import pandas as pd
 from qant import _engine
-from qant._engine import Trade
 from dataclasses import dataclass
 
 from qant.backtest_config import BacktestConfig
@@ -36,23 +35,20 @@ def run_backtest(opens, closes, weights, config):
     index = opens.index
     symbols = opens.columns
 
+    t = res["trades"]
+    trades = pd.DataFrame({
+        "date": index[t["date"]],            # day indices → dates
+        "symbol": symbols[t["symbol"]],    # symbol indices → tickers
+        "shares": t["shares"],
+        "price": t["prices"],
+        "commission": t["commissions"],
+    })
+
     result_py = BacktestResultPy(
-        equity=pd.Series(res.equity, index=index, name="equity"),
-        cash=pd.Series(res.cash, index=index, name="cash"),
-        positions=pd.DataFrame(res.positions_2d(n_symbols), index=index, columns=symbols),
-        trades=pd.DataFrame(
-            [
-                {
-                    "date": index[t.day],
-                    "symbol": symbols[t.symbol],
-                    "shares": t.shares,
-                    "price": t.price,
-                    "commission": t.commission,
-                }
-                for t in res.trades
-            ],
-            columns=["day", "symbol", "shares", "price", "commission"],
-        ),
+        equity=pd.Series(res["equity"], index=index, name="equity"),
+        cash=pd.Series(res["cash"], index=index, name="cash"),
+        positions=pd.DataFrame(res["positions"], index=index, columns=symbols),
+        trades=trades,
     )
 
     return result_py

@@ -91,28 +91,6 @@ PYBIND11_MODULE(_engine, m) {
     .def_readwrite("commission", &qant::BacktestConfig::commission)
     .def_readwrite("whole_share_sizing", &qant::BacktestConfig::wholeShareSizing);
 
-
-    py::class_<qant::Trade>(m, "Trade")
-    .def(py::init<qant::Index, qant::Index, double, double, double>(),
-         py::arg("day"),
-         py::arg("symbol"),
-         py::arg("shares"),
-         py::arg("price"),
-         py::arg("commission"))
-    .def_readonly("day", &qant::Trade::day_)
-    .def_readonly("symbol", &qant::Trade::symbol_)
-    .def_readonly("shares", &qant::Trade::shares_)
-    .def_readonly("price", &qant::Trade::price_)
-    .def_readonly("commission", &qant::Trade::commission_)
-    .def("__repr__", [](const qant::Trade& t) {
-        return "Trade(day=" + std::to_string(t.day_) +
-               ", symbol=" + std::to_string(t.symbol_) +
-               ", shares=" + std::to_string(t.shares_) +
-               ", price=" + std::to_string(t.price_) +
-               ", commission=" + std::to_string(t.commission_) + ")";
-    });
-
-
     py::class_<qant::BacktestResult>(m, "BacktestResult")
     .def_property_readonly("equity", [](const qant::BacktestResult& r) { return vecTo1D(r.equity); })
     .def_property_readonly("cash", [](const qant::BacktestResult& r) { return vecTo1D(r.cash); })
@@ -126,18 +104,66 @@ PYBIND11_MODULE(_engine, m) {
     .def(py::init<const qant::BacktestConfig&, qant::Index>(),
          py::arg("config"), py::arg("n_symbols"))
     .def("run", [](qant::Backtester& self,
-                   const Array2D& opens,
-                   const Array2D& closes,
-                   const Array2D& weights) {
-        const auto opens_view = asTableView(opens, "opens");
-        const auto closes_view = asTableView(closes, "closes");
-        const auto weights_view = asTableView(weights, "weights");
+               const Array2D& opens,
+               const Array2D& closes,
+               const Array2D& weights) {
+        const auto opensView   = asTableView(opens, "opens");
+        const auto closesView  = asTableView(closes, "closes");
+        const auto weightsView = asTableView(weights, "weights");
+
         qant::BacktestResult result;
         {
             py::gil_scoped_release release;
-            self.run(opens_view, closes_view, weights_view, result);
+            self.run(opensView, closesView, weightsView, result);
         }
-        return result;
+
+        py::dict out;
+        py::dict trades;
+        out["equity"] = vecTo1D(result.equity);
+        out["cash"]   = vecTo1D(result.cash);
+        out["positions"] = positionsTo2D(result.positions, weightsView.nSymbols());
+        out["skipped_buy_days"] = vecTo1D(result.skippedBuyDays);
+        
+        /*
+        We use int64_t for Days and Symbols instead of Index because
+        Index is really just a size_t which is unsigned. Pandas uses int64_t.
+        If we kept size_t, subtraction that reached into the negatives, would roll back to a massive number.
+        */
+
+        py::array_t<std::int64_t> days(result.trades.size());
+        auto viewDays = days.mutable_unchecked<1>();
+        
+        py::array_t<std::int64_t> symbols(result.trades.size());
+        auto viewSymbols = symbols.mutable_unchecked<1>();
+        
+        py::array_t<double> shares(result.trades.size());
+        auto viewShares = shares.mutable_unchecked<1>();
+        
+        py::array_t<double> prices(result.trades.size());
+        auto viewPrices = prices.mutable_unchecked<1>();
+        
+        py::array_t<double> commissions(result.trades.size());
+        auto viewCommissions = commissions.mutable_unchecked<1>();
+        
+        
+        for (qant::Index i = 0; i < result.trades.size(); i++) {
+            const auto t = result.trades[i];
+            viewDays(i) = static_cast<std::int64_t>(t.day_);
+            viewSymbols(i) = static_cast<std::int64_t>(t.symbol_);
+            viewShares(i) = t.shares_;
+            viewPrices(i) = t.price_;
+            viewCommissions(i) = t.commission_;
+        }
+
+        trades["date"] = days;
+        trades["symbol"] = symbols;
+        trades["shares"] = shares;
+        trades["prices"] = prices;
+        trades["commissions"] = commissions;
+
+        out["trades"] = trades;
+
+        return out;
     }, py::arg("opens"), py::arg("closes"), py::arg("weights"));
     
     py::class_<qant::ProfileResult>(m, "ProfileResult")
