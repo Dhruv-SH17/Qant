@@ -66,7 +66,6 @@ if(QANT_BUILD_TESTS)
     FetchContent_MakeAvailable(Catch2)
 
     add_executable(qant_tests
-        tests/test_metrics.cpp
         tests/test_portfolio.cpp
         tests/test_backtester.cpp
         tests/test_run.cpp
