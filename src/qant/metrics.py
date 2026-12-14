@@ -1,5 +1,5 @@
 import pandas as pd
-from math import sqrt, isclose
+from math import sqrt
 from numpy import nan, isclose
 from qant.features import calculate_daily_returns
 from qant.backtester import Trade, MIN_TRADE_SHARES
