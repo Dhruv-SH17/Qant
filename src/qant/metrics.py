@@ -5,6 +5,7 @@ from qant.features import calculate_daily_returns
 from qant.backtester import Trade, MIN_TRADE_SHARES
 from qant.round_trip import RoundTrip, ROUND_TRIP_COLUMNS
 from dataclasses import asdict, fields
+from qant.utils import validate_index_is_date
 
 
 def calculate_rolling_volatility[PricesData: (pd.DataFrame, pd.Series)](prices: PricesData,
@@ -168,6 +169,9 @@ def summarize_metrics(equity: pd.Series, risk_free_rate: float = 0, periods_per_
     zero. Combine several summaries with pd.concat(axis=1) to compare
     strategies.
     """
+
+    validate_index_is_date(equity)
+
     summary = pd.Series({
         "total_return": calculate_total_return(equity),
         "cagr": calculate_cagr(equity),

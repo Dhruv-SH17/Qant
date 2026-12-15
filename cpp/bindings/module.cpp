@@ -4,8 +4,9 @@
 
 #include "qant/backtestConfig.h"
 #include "qant/backtester.h"
-
 #include "qant/profiler.h"
+#include "qant/metrics.h"
+
 #include <cstddef>
 #include <span>
 #include <stdexcept>
@@ -19,6 +20,7 @@ using Array2D = py::array_t<double, py::array::c_style | py::array::forcecast>;
 
 namespace {
     
+
     qant::TableView asTableView(const Array2D& arr, const char* name) {
 
         if(arr.ndim() != 2) {
@@ -194,6 +196,37 @@ PYBIND11_MODULE(_engine, m) {
         py::arg("closes"),
         py::arg("weights"),
         py::arg("runs") = 10
+    );
+
+    m.def(
+        "compute_metrics",
+        [](const Array2D& equity,
+        double years,
+        double risk_free_rate,
+        int periods_per_year){
+            if(equity.ndim() != 1) {
+                throw std::invalid_argument("Equity must be a one dimensional array.");
+            }
+
+            std::span<const double> view(equity.data(), static_cast<std::size_t>(equity.size()));
+
+            qant::Metrics m = qant::computeMetrics(view, years, risk_free_rate, periods_per_year);
+
+            py::dict out;
+            out["total_return"] = m.totalReturn;
+            out["cagr"] = m.cagr;
+            out["max_drawdown"] = m.maxDrawdown;
+            out["annualized_volatility"] = m.annualVolatility;
+            out["sharpe"] = m.sharpe;
+            out["sortino"] = m.sortino;
+
+            return out;
+
+        },
+        py::arg("equity"),
+        py::arg("years"),
+        py::arg("risk_free_rate") = 0.0,
+        py::arg("periods_per_year") = 252
     );
 
 

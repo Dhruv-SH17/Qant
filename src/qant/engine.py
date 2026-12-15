@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 from qant import _engine
 from dataclasses import dataclass
+from qant.utils import validate_index_is_date
 
 from qant.backtest_config import BacktestConfig
 from qant.backtester import BacktestResult as BacktestResultPy
@@ -53,6 +54,22 @@ def run_backtest(opens, closes, weights, config):
 
     return result_py
 
+def summarize_metrics(equity: pd.Series, risk_free_rate: float = 0.0, periods_per_year: int = 252):
+
+    validate_index_is_date(equity)
+
+    last_date = equity.index[-1].date()
+    first_date = equity.index[0].date() 
+
+    total_days_timedelta = last_date-first_date
+    years = total_days_timedelta.days / 365.25
+
+    equity_arr = np.ascontiguousarray(equity.to_numpy(dtype=np.float64))
+    res = _engine.compute_metrics(equity_arr, years, risk_free_rate, periods_per_year) 
+
+    return pd.Series(res)
+
+
 @dataclass(frozen=True)
 class ProfileResult:
     min_ms: float
@@ -99,7 +116,7 @@ def profile_backtest(
         runs=runs,
     )
 
-    print(f"Min: {res.min_ms:.3f}s | Max: {res.max_ms:.3f}s | Median: {res.median_ms:.3f}s | Average: {res.avg_ms:.3f}s")
+    print(f"Min: {res.min_ms:.3f}ms | Max: {res.max_ms:.3f}ms | Median: {res.median_ms:.3f}ms | Average: {res.avg_ms:.3f}ms")
     print(f"Days Measured: {closes.index.size}")
     print(f"Number of Symbols: {closes.columns.size}")
 
