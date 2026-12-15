@@ -92,7 +92,7 @@ config.yaml         tickers, dates, costs and strategy parameters
 Requires Python 3.14. The C++ engine also needs CMake 3.25+ and a C++20
 compiler (MSVC, GCC or Clang).
 
-**Python**
+**Python | This builds the C++ engine as well** 
 1. Create and activate a virtual environment:
    `py -3.14 -m venv .venv`, then `.venv\Scripts\Activate.ps1` (Windows) or `source .venv/bin/activate` (Linux/macOS)
 2. Install the project with its development tools: `python -m pip install -e . --group dev`
