@@ -68,7 +68,10 @@ if(QANT_BUILD_TESTS)
     add_executable(qant_tests
         tests/test_portfolio.cpp
         tests/test_backtester.cpp
+        tests/test_backtestConfig.cpp
         tests/test_run.cpp
+        tests/test_metrics.cpp
+        tests/test_tableView.cpp
     )
     set_target_properties(qant_tests PROPERTIES CXX_EXTENSIONS OFF)
     target_link_libraries(qant_tests PRIVATE qant::engine qant_warnings Catch2::Catch2WithMain)

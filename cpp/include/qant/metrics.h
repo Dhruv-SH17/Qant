@@ -8,6 +8,21 @@ namespace qant{
 
     void validateEquity(std::span<const double> equity);
     struct Metrics {
+
+        Metrics(double totalReturn,
+            double cagr,
+            double maxDrawdown,
+            double annualVolatility,
+            double sharpe,
+            double sortino) {
+            this->totalReturn = totalReturn;
+            this->cagr = cagr;
+            this->maxDrawdown = maxDrawdown;
+            this->annualVolatility = annualVolatility;
+            this->sharpe = sharpe;
+            this->sortino = sortino;
+        }
+
         double totalReturn;
         double cagr;
         double maxDrawdown;
@@ -33,10 +48,10 @@ namespace qant{
 
         private:
         double riskFreeRatePerPeriod_; //This is risk free rate / periods per year
-        int periodsPerYear_;
+        int periodsPerYear_ = 252;
 
-        double firstEquity_;
-        double prevEquity;
+        double firstEquity_ = 10000.00;
+        double prevEquity_ = 10000.00;
 
         //Welford method: running mean
         Index returnCount_; //Number of returns so far.

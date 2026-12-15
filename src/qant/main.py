@@ -77,7 +77,7 @@ now = pd.Timestamp.now()
 save_log(result_buy_hold.trades, now, buyhold_strategy.name)
 
 
-print(f"last date: {data.close.iloc[-1]}")
+
 equity_dict = {f"ma_crossover_strategy_CPP": result_ma_cpp.equity,
                f"{ma_crossover_strategy_50.name}": result_ma_50.equity}
 dashboard = plot_dashboard(equity_dict, "ma_crossover_strategy_CPP", pd.Timestamp("2021-01-01"))

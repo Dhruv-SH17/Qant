@@ -23,8 +23,10 @@ into a C++ engine:
 - **Parity tests** check that both engines give the same results, so the fast
   engine is only trusted once it matches the reference.
 
-Benchmarks and results: [docs/benchmarks.md](docs/benchmark.md).
-C++ and Python parity: [docs/parity.md](docs/parity.md).
+
+#### Benchmarks and results: [docs/benchmarks.md](docs/benchmark.md)
+#### C++ and Python backtester parity: [docs/parity.md](docs/parity.md)
+
 ## Architecture
 
 ```mermaid
@@ -41,7 +43,7 @@ flowchart LR
 
 ## Status
 
-IN PROGRESS currently: Parity tests done. Multithreaded parameter sweeps next.
+IN PROGRESS currently: Multithreaded parameter sweeps
 
 Strategies beyond moving-average crossover are on hold until it's finished.
 
