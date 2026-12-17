@@ -22,6 +22,16 @@
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
     },
     {
+      "name": "linux-asan-ubsan",
+      "inherits": "linux-debug",
+      "displayName": "Linux Debug (ASan + UBSan)",
+      "cacheVariables": {
+        "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-omit-frame-pointer",
+        "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined",
+        "CMAKE_SHARED_LINKER_FLAGS": "-fsanitize=address,undefined"
+      }
+    },
+    {
       "name": "linux-release",
       "displayName": "Linux Release",
       "inherits": "linux-debug",
@@ -32,6 +42,7 @@
     { "name": "windows-debug", "configurePreset": "windows", "configuration": "Debug" },
     { "name": "windows-release", "configurePreset": "windows", "configuration": "Release" },
     { "name": "linux-debug", "configurePreset": "linux-debug" },
+    { "name": "linux-asan-ubsan", "configurePreset": "linux-asan-ubsan" },
     { "name": "linux-release", "configurePreset": "linux-release" }
   ],
   "testPresets": [
@@ -44,6 +55,15 @@
     { "name": "windows-debug", "inherits": "test-base", "configurePreset": "windows", "configuration": "Debug" },
     { "name": "windows-release", "inherits": "test-base", "configurePreset": "windows", "configuration": "Release" },
     { "name": "linux-debug", "inherits": "test-base", "configurePreset": "linux-debug" },
+    { "name": "linux-asan-ubsan",
+      "inherits": "test-base",
+      "configurePreset": "linux-asan-ubsan",
+      "output": { "outputOnFailure": true },
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=1:halt_on_error=1",
+        "UBSAN_OPTIONS": "print_stacktrace=1:halt_on_error=1"
+      }
+    },
     { "name": "linux-release", "inherits": "test-base", "configurePreset": "linux-release" }
   ],
   "workflowPresets": [
@@ -61,6 +81,14 @@
         { "type": "configure", "name": "linux-debug" },
         { "type": "build", "name": "linux-debug" },
         { "type": "test", "name": "linux-debug" }
+      ]
+    },
+    {
+      "name": "linux-asan-ubsan",
+      "steps": [
+        { "type": "configure", "name": "linux-asan-ubsan" },
+        { "type": "build", "name": "linux-asan-ubsan" },
+        { "type": "test", "name": "linux-asan-ubsan" }
       ]
     }
   ]

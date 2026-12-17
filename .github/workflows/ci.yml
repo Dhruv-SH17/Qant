@@ -25,7 +25,7 @@ jobs:
         run: python -m pytest
 
   cpp:
-    name: C++ tests (${{ matrix.os }})
+    name: C++ tests (${{ matrix.preset }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -33,6 +33,8 @@ jobs:
         include:
           - os: ubuntu-latest
             preset: linux-debug
+          - os: ubuntu-latest
+            preset: linux-asan-ubsan
           - os: windows-latest
             preset: windows-debug
     defaults:
