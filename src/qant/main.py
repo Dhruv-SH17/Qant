@@ -1,6 +1,5 @@
 from qant.config import load_config
-from qant.market_data import symbol_bars, field_table
-from qant.data import get_bars, data_report
+from qant.data import get_bars
 import pandas as pd
 import logging
 from qant.backtester import run_backtest
@@ -9,11 +8,9 @@ from qant.strategies.buy_and_hold import BuyAndHold
 from qant.strategies.moving_average_crossover import MovingAverageCrossover
 from qant.market_data import MarketData
 import matplotlib.pyplot as plt
-from matplotlib.axes import Axes
 from qant.reporting import save_log
 from qant.plots import plot_dashboard, add_tooltips
-from mplcursors import cursor
-from qant.metrics import round_trip_analysis
+from time import perf_counter
 
 from qant import engine
 
@@ -44,6 +41,8 @@ ma_crossover_strategy_50 = MovingAverageCrossover(50, 200)
 
 
 ma_weights_50 = ma_crossover_strategy_50.weights(data)
+
+
 buy_hold_weights = buyhold_strategy.weights(data)
 
 
