@@ -79,7 +79,10 @@ save_log(result_buy_hold.trades, now, buyhold_strategy.name)
 
 
 equity_dict = {f"ma_crossover_strategy_CPP": result_ma_cpp.equity,
-               f"{ma_crossover_strategy_50.name}": result_ma_50.equity}
-dashboard = plot_dashboard(equity_dict, "ma_crossover_strategy_CPP", pd.Timestamp("2021-01-01"))
+                f"{ma_crossover_strategy_50.name}": result_ma_50.equity}
+
+
+dashboard = plot_dashboard(equity_dict, f"{ma_crossover_strategy_50.name}", start_date=pd.Timestamp(ma_weights_50.index[0]))
+#pd.Timestamp("2021-01-01")
 cursor = add_tooltips(dashboard)
 plt.show()

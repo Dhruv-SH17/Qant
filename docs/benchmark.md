@@ -7,6 +7,7 @@ hardware, and at which commit, so it can be reproduced and compared over time.
 
 ```powershell
 python scripts/profile_backtest.py
+python scripts/profile_backtest_cpp.py
 ```
 
 Method used for every timing below:
@@ -48,10 +49,10 @@ Method used for every timing below:
 
 | Statistic | Time |
 |---|---|
-| **Median** | **0.945 s** |
-| Minimum | 0.926 s |
-| Maximum | 1.014 s |
-| Mean | 0.952 s |
+| **Median** | **945 ms** |
+| Minimum | 926 ms |
+| Maximum | 1,014 ms |
+| Mean | 952 ms |
 | Per simulated day | ≈ 0.54 ms |
 
 At this speed, a 1,000-run parameter sweep on one core takes roughly 16 minutes.
@@ -60,10 +61,10 @@ At this speed, a 1,000-run parameter sweep on one core takes roughly 16 minutes.
 
 | Statistic | Time |
 |---|---|
-| **Median** | **0.053 s** |
-| Minimum | 0.052 s |
-| Maximum | 0.062 s |
-| Mean | 0.055 s |
+| **Median** | **0.053 ms** |
+| Minimum | 0.052 ms |
+| Maximum | 0.062 ms |
+| Mean | 0.055 ms |
 | Per simulated day | ≈ 0.031 ms |
 
 At the mean speed (`0.055 s`), a 1,000-run parameter sweep on one core takes roughly 55 seconds.
@@ -91,10 +92,10 @@ baseline's results (parity tests) before its timing counts.
 
 | Engine | Median | Speedup vs pandas | Status |
 |---|---|---|---|
-| Python, pandas loop | 0.945 s | 1× | baseline |
+| Python, pandas loop | 945 ms | 1× | baseline |
 | Python, NumPy arrays inside the loop | — | — | planned |
 | Python, Numba-compiled loop | — | — | planned (optional) |
-| C++ engine, single thread | 0.053 s | ~17.8× | measured |
+| C++ engine, single thread | 0.053 ms | ~17.8× | measured |
 | C++ batch engine, N threads (1,000-run sweep) | — | — | planned |
 
 Comparing against the NumPy and Numba versions, not only the pandas loop, shows how much of the
@@ -104,5 +105,5 @@ speedup comes from removing pandas overhead and how much from C++ and multithrea
 
 | Date | Commit | Change | Median |
 |---|---|---|---|
-| 2026-11-30 | c75be3c | Baseline: pandas day-by-day loop | 0.945 s |
-| 2026-12-12 | 204ff15 | C++ engine, single thread (1,748 days, 9 symbols) | 0.053 s |
+| 2026-11-30 | c75be3c | Baseline: pandas day-by-day loop | 945 ms |
+| 2026-12-12 | 204ff15 | C++ engine, single thread (1,748 days, 9 symbols) | 0.053 ms |

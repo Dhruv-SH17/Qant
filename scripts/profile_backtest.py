@@ -5,6 +5,7 @@ from qant.backtester import run_backtest, BacktestConfig
 from qant.strategies.moving_average_crossover import MovingAverageCrossover
 from time import perf_counter
 from statistics import median, mean
+import pandas as pd
 
 
 def main():
@@ -14,7 +15,7 @@ def main():
     universe_symbols = cfg['universe']
 
 
-    universe_bars = get_bars(universe_symbols, cfg['data']['start'], cfg['data']['end'], False, False)
+    universe_bars = get_bars(universe_symbols, pd.Timestamp("2019-12-30"), cfg['data']['end'], False, False)
     data = MarketData.from_bars(universe_bars)
 
 
@@ -49,9 +50,8 @@ def main():
         
         elapsed = perf_counter() - start
         times.append(elapsed)
-        # print(f"backtest{i+1}: {elapsed:.3f} s")
 
-    print(f"Min: {min(times):.3f}s | Max: {max(times):.3f}s | Median: {median(times):.3f}s | Average: {mean(times):.3f}s")
+    print(f"Min: {min(times):.3f}ms | Max: {max(times):.3f}ms| Median: {median(times):.3f}ms | Average: {mean(times):.3f}ms")
     print(f"Days Measured: {data.close.index.size}")
     print(f"Number of Symbols: {data.close.columns.size}")
 
