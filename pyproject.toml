@@ -21,6 +21,7 @@ dependencies = [
     "pyarrow>=26.0.1",
     "python-dotenv>=1.2.4",
     "PyYAML>=6.0.3",
+    "numba>=0.65",
 ]
 
 [dependency-groups]
