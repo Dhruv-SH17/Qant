@@ -8,7 +8,7 @@ and automated paper trading on Alpaca.
 
 Evaluating a strategy means running it many times using parameter sweeps,
 walk-forward windows, cost sensitivity, Monte Carlo simulations etc which can be taxing. The Python backtester is
-correct but slow, about **0.95 s per backtest** on 1,738 trading days × 9 ETFs,
+correct but slow, about **979 ms per backtest** on 1,738 trading days × 9 ETFs,
 or roughly 16 minutes for a 1,000-run sweep on one core. Profiling shows the
 time is almost all pandas per-call overhead in a loop that can't be vectorized,
 because each day's cash depends on the previous day's fills.
@@ -43,7 +43,7 @@ flowchart LR
 
 ## Status
 
-IN PROGRESS currently: Multithreaded parameter sweeps
+IN PROGRESS currently: Weight generation using numba
 
 Strategies beyond moving-average crossover are on hold until it's finished.
 
@@ -56,13 +56,15 @@ Strategies beyond moving-average crossover are on hold until it's finished.
 - [x] Indicators: SMA, daily and trailing returns, rolling volatility
 - [x] Plots: equity curves vs. benchmark, rolling volatility, drawdowns and a metrics table, plus price charts with trade markers
 - [x] Baseline benchmark and profile of the Python backtester
+- [ ] Weight generation using Numba
+- [ ] GIL free thread pool for weight generation
 
 **C++ engine**
 - [x] CMake build, presets, Catch2 unit tests
 - [x] Core types: portfolio, read-only table views over NumPy-layout data, backtest configuration
 - [x] Backtest loop (target shares, order execution, daily simulation)
 - [x] Python bindings (pybind11) and parity tests against the Python backtester
-- [ ] Batch API and thread pool for parameter sweeps; ThreadSanitizer in CI
+- [x] ThreadSanitizer in CI
 - [ ] Benchmarks: speedup vs. pandas and NumPy, scaling across cores
 
 **Evaluation and deployment**
@@ -92,7 +94,7 @@ config.yaml         tickers, dates, costs and strategy parameters
 Requires Python 3.14. The C++ engine also needs CMake 3.25+ and a C++20
 compiler (MSVC, GCC or Clang).
 
-**Python | This builds the C++ engine as well** 
+**Build the entire project** 
 1. Create and activate a virtual environment:
    `py -3.14 -m venv .venv`, then `.venv\Scripts\Activate.ps1` (Windows) or `source .venv/bin/activate` (Linux/macOS)
 2. Install the project with its development tools: `python -m pip install -e . --group dev`

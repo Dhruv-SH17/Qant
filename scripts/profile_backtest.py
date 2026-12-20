@@ -15,7 +15,7 @@ def main():
     universe_symbols = cfg['universe']
 
 
-    universe_bars = get_bars(universe_symbols, pd.Timestamp("2019-12-30"), cfg['data']['end'], False, False)
+    universe_bars = get_bars(universe_symbols, pd.Timestamp("2019-12-30"), pd.Timestamp("2026-10-30"), False, False)
     data = MarketData.from_bars(universe_bars)
 
 
@@ -48,7 +48,7 @@ def main():
             config=backtest_config
         )
         
-        elapsed = perf_counter() - start
+        elapsed = (perf_counter() - start) * 1000
         times.append(elapsed)
 
     print(f"Min: {min(times):.3f}ms | Max: {max(times):.3f}ms| Median: {median(times):.3f}ms | Average: {mean(times):.3f}ms")

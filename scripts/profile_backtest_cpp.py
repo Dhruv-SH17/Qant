@@ -77,7 +77,7 @@ def main():
     universe_symbols = cfg['universe']
 
 
-    universe_bars = get_bars(universe_symbols, pd.Timestamp("2019-12-30"), cfg['data']['end'], False, False)
+    universe_bars = get_bars(universe_symbols, pd.Timestamp("2019-12-30"), pd.Timestamp("2026-10-30"), False, False)
     data = MarketData.from_bars(universe_bars)
 
 
