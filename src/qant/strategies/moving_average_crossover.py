@@ -9,8 +9,6 @@ from qant.market_data import MarketData
 from numba import njit
 
 
-
-
 @njit(cache=True)
 def _holdings_numba(opens, closes, buy, sell, stop_distance, stop_days, cooldown_days):
     """Compiled holdings loop for all symbols.
@@ -24,7 +22,7 @@ def _holdings_numba(opens, closes, buy, sell, stop_distance, stop_days, cooldown
     for s in range(n_symbols):
         cooldown = 0
         stop_loss_count = 0
-        entry_price = np.nan          # NaN = no position
+        entry_price = np.nan  # NaN = no position
         holding = False
         bought_at_next_open = False
 
@@ -61,8 +59,6 @@ def _holdings_numba(opens, closes, buy, sell, stop_distance, stop_days, cooldown
             held[i, s] = holding
 
     return held
-
-
 
 
 @dataclass(frozen=True)
@@ -150,7 +146,6 @@ class MovingAverageCrossover:
 
         return (buy_confirmed, sell_confirmed)
 
-    
     def _holdings(
         self, data: MarketData, confirmed_tables: tuple[pd.DataFrame, pd.DataFrame]
     ) -> pd.DataFrame:
@@ -167,3 +162,60 @@ class MovingAverageCrossover:
             self.cooldown_days,
         )
         return pd.DataFrame(held, index=data.close.index, columns=data.close.columns)
+
+    def __post_init__(self):
+
+        float_fields = ("sell_margin", "buy_margin", "stop_distance")
+        int_fields = (
+            "short_window",
+            "long_window",
+            "confirm_days",
+            "cooldown_days",
+            "stop_days",
+        )
+
+        for field_name in int_fields:
+            val = getattr(self, field_name)
+
+            if type(val) is not int:
+                raise TypeError(f"{field_name} must be a int. Got: {type(val)}")
+
+        for field_name in float_fields:
+            val = getattr(self, field_name)
+
+            if type(val) not in (float, int):
+                raise TypeError(f"{field_name} must be a number. Got: {type(val)}")
+
+            if not np.isfinite(val):
+                raise ValueError(f"{field_name} must be a finite value. Got: {val}")
+
+            object.__setattr__(self, field_name, float(val))
+
+        for field_name in ("sell_margin", "buy_margin"):
+            val = getattr(self, field_name)
+
+            if not val >= 0:
+                raise ValueError(
+                    f"{field_name} must be greater than or equal to 0. Got: {val}"
+                )
+
+        if not self.short_window >= 1:
+            raise ValueError("Short window must be greater than or equal to 1.")
+
+        if not self.long_window >= 1:
+            raise ValueError("Long window must be greater than or equal to 1.")
+
+        if self.short_window >= self.long_window:
+            raise ValueError("Short window can't must be lower than Long window.")
+
+        if self.sell_margin >= 1:
+            raise ValueError(f"Sell margin ({self.sell_margin}) must be lower than 1.")
+
+        if not self.confirm_days > 1:
+            raise ValueError("Confirm days must be bigger than 1.")
+
+        if not self.stop_days >= 1:
+            raise ValueError("Stop days must be greater than or equal to 1.")
+
+        if not self.cooldown_days >= 0:
+            raise ValueError("Cooldown days must be greater than or equal to 0.")
