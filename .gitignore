@@ -26,3 +26,4 @@ build/
 src/qant.egg-info/
 backtest.prof
 _engine.pyi
+.clangd

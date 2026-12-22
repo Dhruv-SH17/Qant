@@ -10,8 +10,9 @@ class Strategy(Protocol):
     Timing: the strategy makes it's decisions after each day's close and makes any buy orders at the next day's opening price.
     This will naturally create some discrepancies between the last day's closing price and the current day's opening price.
     To protect against the portfolio going into a negative balance, 2% of the total portfolio value will be reserved for such situations.
-    High, low and volume values are not look ahead.    
+    High, low and volume values are not look ahead.
     """
+
     @property
     def name(self) -> str:
         """A label identifying the strategy and it's settings."""
@@ -19,7 +20,7 @@ class Strategy(Protocol):
 
     def weights(self, data: MarketData) -> pd.DataFrame:
         """
-        Returns a dataframe with all the trades that the strategy wants to execute. 
+        Returns a dataframe with all the trades that the strategy wants to execute.
 
         Rows: Decision dates (must be trading days in the data), Dates left out mean to hold for that day
         Columns: Same as the symbols in the data
