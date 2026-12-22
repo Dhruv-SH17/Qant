@@ -211,8 +211,8 @@ class MovingAverageCrossover:
         if self.sell_margin >= 1:
             raise ValueError(f"Sell margin ({self.sell_margin}) must be lower than 1.")
 
-        if not self.confirm_days > 1:
-            raise ValueError("Confirm days must be bigger than 1.")
+        if not self.confirm_days > 0:
+            raise ValueError("Confirm days must be bigger than 0.")
 
         if not self.stop_days >= 1:
             raise ValueError("Stop days must be greater than or equal to 1.")
