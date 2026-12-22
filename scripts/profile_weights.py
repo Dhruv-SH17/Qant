@@ -18,7 +18,8 @@ def main():
 
 
     ma_crossover_strategy = MovingAverageCrossover(50, 200)
-
+    #warm up numba
+    ma_crossover_strategy.weights(data)     
     profiler = cProfile.Profile()
     profiler.enable()
     for _ in range(20):

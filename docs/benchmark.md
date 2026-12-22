@@ -36,8 +36,8 @@ Method used for every timing below:
 |---|---|
 | Strategy | Moving-average crossover, 50/200 |
 | Universe | 9 US sector ETFs (XLK, XLF, XLE, XLV, XLI, XLY, XLP, XLU, XLB) |
-| Period | 2019-12-30 to 2026-11-27 (Python baseline) / 2019-12-30 to 2026-12-11 (C++) |
-| Trading days | 1,738 (Python baseline) / 1,748 (C++) |
+| Period | 2019-12-30 to *(pinned end date: fill in)*, the same range for both engines |
+| Trading days | 1,719 |
 | Starting cash | $10,000 (from `config.yaml`) |
 | Costs | slippage: 0.05% (`0.0005`), commission: $0.00 per trade (from `config.yaml`) |
 | Cash buffer | 2% (from `config.yaml`) |
@@ -45,29 +45,35 @@ Method used for every timing below:
 
 ## Results
 
-### Python backtester (pandas, day-by-day loop): baseline, 2026-11-30
+### Python backtester (pandas, day-by-day loop): 2026-12-20
 
 | Statistic | Time |
 |---|---|
-| **Median** | **945 ms** |
-| Minimum | 926 ms |
-| Maximum | 1,014 ms |
-| Mean | 952 ms |
-| Per simulated day | ≈ 0.54 ms |
+| **Median** | **979 ms** |
+| Minimum | 922 ms |
+| Maximum | 1,088 ms |
+| Mean | 983 ms |
+| Per simulated day | ≈ 0.57 ms |
 
 At this speed, a 1,000-run parameter sweep on one core takes roughly 16 minutes.
 
-### C++ backtester (`qant._engine`, single thread): 2026-12-12
+### C++ backtester (`qant._engine`, single thread, timed inside C++): 2026-12-20
 
 | Statistic | Time |
 |---|---|
-| **Median** | **0.053 ms** |
-| Minimum | 0.052 ms |
-| Maximum | 0.062 ms |
-| Mean | 0.055 ms |
-| Per simulated day | ≈ 0.031 ms |
+| **Median** | **0.077 ms** |
+| Minimum | 0.077 ms |
+| Maximum | 0.088 ms |
+| Mean | 0.079 ms |
+| Per simulated day | ≈ 45 ns |
 
-At the mean speed (`0.055 s`), a 1,000-run parameter sweep on one core takes roughly 55 seconds.
+At the mean speed (0.079 ms), a 1,000-run parameter sweep on one core takes roughly 79 ms of engine time
+(about 13,000 backtests per second). This is the engine alone, timed inside C++: it excludes the Python
+binding and the DataFrame conversions, and the weight generation that a real sweep also needs.
+
+**Open question:** the first C++ measurement (2026-12-12, 1,748 days) was 0.053 ms, ≈ 30 ns per day; this
+one is ≈ 45 ns per day, about 1.5× slower on a similar amount of data. To check: the build type (Release?),
+and any work added to `run` since (input validation, the weight checks).
 
 ### Profile: where the time goes (Python baseline)
 
@@ -92,14 +98,12 @@ baseline's results (parity tests) before its timing counts.
 
 | Engine | Median | Speedup vs pandas | Status |
 |---|---|---|---|
-| Python, pandas loop | 945 ms | 1× | baseline |
+| Python, pandas loop | 979 ms | 1× | baseline |
 | Python, NumPy arrays inside the loop | — | — | planned |
 | Python, Numba-compiled loop | — | — | planned (optional) |
-| C++ engine, single thread | 0.053 ms | ~17.8× | measured |
-| C++ batch engine, N threads (1,000-run sweep) | — | — | planned |
-
-Comparing against the NumPy and Numba versions, not only the pandas loop, shows how much of the
-speedup comes from removing pandas overhead and how much from C++ and multithreading.
+| C++ engine, single thread (timed inside C++) | 0.077 ms | ≈ 12,700× | measured |
+| C++ engine via `qant.engine.run_backtest` (timed from Python, conversions included) | — | — | planned: the fair headline comparison |
+| C++ batch engine, N threads (1,000-run sweep) | — | — | deferred: weight generation is ≈ 99.7% of a sweep (see `design-decisions.md`, 10.1) |
 
 ## History
 
@@ -107,3 +111,4 @@ speedup comes from removing pandas overhead and how much from C++ and multithrea
 |---|---|---|---|
 | 2026-11-30 | c75be3c | Baseline: pandas day-by-day loop | 945 ms |
 | 2026-12-12 | 204ff15 | C++ engine, single thread (1,748 days, 9 symbols) | 0.053 ms |
+| 2026-12-20 | 55be171 | Both engines re-measured on the same pinned range (1,719 days); Python script's ms label fixed | Python 979 ms / C++ 0.077 ms |
