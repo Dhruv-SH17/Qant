@@ -1,5 +1,8 @@
 from dataclasses import dataclass
+from inspect import Parameter
 from math import isfinite
+
+type Parameter = IntParameter | FloatParameter
 
 
 def _validate_range(upper, lower, step):
@@ -55,7 +58,7 @@ class FloatParameter:
         if not all(
             isfinite(x) for x in (self.lower_bound, self.upper_bound, self.finest_step)
         ):
-            raise TypeError(
+            raise ValueError(
                 "Bounds and Step must be finite numbers. (No NaNs or Infinity)"
             )
 
@@ -64,4 +67,3 @@ class FloatParameter:
         object.__setattr__(self, "finest_step", float(self.finest_step))
 
         _validate_range(self.upper_bound, self.lower_bound, self.finest_step)
-

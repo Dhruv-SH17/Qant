@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from inspect import Parameter
 
 import numpy as np
 import pandas as pd
@@ -7,6 +8,7 @@ from qant.backtester import _validate_weights
 from qant.features import calculate_sma
 from qant.market_data import MarketData
 from numba import njit
+from qant.parameter import FloatParameter, IntParameter
 
 
 @njit(cache=True)
@@ -162,6 +164,39 @@ class MovingAverageCrossover:
             self.cooldown_days,
         )
         return pd.DataFrame(held, index=data.close.index, columns=data.close.columns)
+
+    @classmethod
+    def parameter_space(cls) -> list[Parameter]:
+
+        return [
+            FloatParameter(
+                name="sell_margin", lower_bound=0.0, upper_bound=0.05, finest_step=0.001
+            ),
+            FloatParameter(
+                name="buy_margin", lower_bound=0.0, upper_bound=0.05, finest_step=0.001
+            ),
+            FloatParameter(
+                name="stop_distance",
+                lower_bound=0.01,
+                upper_bound=0.20,
+                finest_step=0.001,
+            ),
+            IntParameter(
+                name="short_window", lower_bound=5, upper_bound=100, finest_step=1
+            ),
+            IntParameter(
+                name="long_window", lower_bound=20, upper_bound=300, finest_step=1
+            ),
+            IntParameter(
+                name="confirm_days", lower_bound=1, upper_bound=10, finest_step=1
+            ),
+            IntParameter(
+                name="cooldown_days", lower_bound=0, upper_bound=30, finest_step=1
+            ),
+            IntParameter(
+                name="stop_days", lower_bound=1, upper_bound=10, finest_step=1
+            ),
+        ]
 
     def __post_init__(self):
 

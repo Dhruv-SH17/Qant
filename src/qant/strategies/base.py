@@ -1,6 +1,7 @@
 from typing import Protocol
 import pandas as pd
 from qant.market_data import MarketData
+from qant.parameter import Parameter
 
 
 class Strategy(Protocol):
@@ -29,3 +30,6 @@ class Strategy(Protocol):
         """
 
         return pd.DataFrame()
+
+    @classmethod
+    def parameter_space(cls) -> list[Parameter]: ...
